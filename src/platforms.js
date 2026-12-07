@@ -133,6 +133,16 @@ export class Platform {
       const stabilized = this.stability >= 70;
       const critical = this.stability < 40;
 
+      // Hydraulic vertical support struts beneath pivot
+      ctx.strokeStyle = 'rgba(130, 88, 52, 0.55)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(-14, this.height);
+      ctx.lineTo(-22, this.height + 24);
+      ctx.moveTo(14, this.height);
+      ctx.lineTo(22, this.height + 24);
+      ctx.stroke();
+
       // Platform girder body
       ctx.fillStyle = '#2a2228';
       ctx.strokeStyle = stabilized ? '#5ce1e6' : critical ? '#ff4a3d' : '#d48435';
@@ -141,6 +151,14 @@ export class Platform {
       ctx.roundRect(x0, y0, this.width, this.height, 4);
       ctx.fill();
       ctx.stroke();
+
+      // End status warning lamps
+      const lampColor = stabilized ? '#5ce1e6' : critical ? '#ff3b30' : '#ffaa2b';
+      ctx.fillStyle = lampColor;
+      ctx.beginPath();
+      ctx.arc(x0 + 8, y0 + this.height * 0.5, 3, 0, Math.PI * 2);
+      ctx.arc(x0 + this.width - 8, y0 + this.height * 0.5, 3, 0, Math.PI * 2);
+      ctx.fill();
 
       // Top molten-trimmed deck stripe
       ctx.fillStyle = stabilized ? 'rgba(92, 225, 230, 0.35)' : critical ? 'rgba(255, 59, 48, 0.45)' : 'rgba(255, 160, 40, 0.4)';
