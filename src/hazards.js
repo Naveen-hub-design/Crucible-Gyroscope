@@ -168,6 +168,9 @@ export class CoolingCrust {
         ctx.strokeStyle = '#ffd98e';
         ctx.lineWidth = 1.5;
         ctx.strokeRect(seg.x + 2, this.y - 5, seg.width - 4, 5);
+        // Warning countdown fill bar
+        ctx.fillStyle = '#ffd98e';
+        ctx.fillRect(seg.x + 3, this.y + 1, (seg.width - 6) * seg.stateProgress, 2);
       } else if (seg.state === 'active') {
         // Thick glowing molten slag crust hazard
         ctx.shadowBlur = 12;
@@ -182,8 +185,11 @@ export class CoolingCrust {
         ctx.fillStyle = '#ffe08a';
         ctx.fillRect(seg.x + 8, seg.y + 5, seg.width - 16, 3);
         ctx.shadowBlur = 0;
+        // Remaining active timer bar
+        ctx.fillStyle = 'rgba(255, 224, 138, 0.75)';
+        ctx.fillRect(seg.x + 3, this.y + 1, (seg.width - 6) * (1 - seg.stateProgress), 2);
       } else if (seg.state === 'cooling') {
-        // Hardened cooling basalt crust fading away safely
+        // Hardened cooling basalt crust with dark fracture cracks fading away safely
         const fade = 1 - seg.stateProgress * 0.65;
         ctx.globalAlpha = fade;
         ctx.fillStyle = '#3a343b';
@@ -192,6 +198,16 @@ export class CoolingCrust {
         ctx.beginPath();
         ctx.roundRect(seg.x + 2, seg.y + 4, seg.width - 4, seg.height - 4, [4, 4, 0, 0]);
         ctx.fill();
+        ctx.stroke();
+
+        // Basalt fracture lines
+        ctx.strokeStyle = 'rgba(255, 120, 40, 0.35)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(seg.x + seg.width * 0.3, seg.y + 5);
+        ctx.lineTo(seg.x + seg.width * 0.42, this.y - 1);
+        ctx.moveTo(seg.x + seg.width * 0.68, seg.y + 5);
+        ctx.lineTo(seg.x + seg.width * 0.58, this.y - 1);
         ctx.stroke();
         ctx.globalAlpha = 1;
       }
