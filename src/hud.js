@@ -13,6 +13,7 @@ export class HudController {
       levelName: this.doc.getElementById('hud-level-name'),
       campaignProgress: this.doc.getElementById('hud-campaign-progress'),
       checkpointStatus: this.doc.getElementById('hud-checkpoint-status'),
+      timerValue: this.doc.getElementById('hud-timer-value'),
       hearts: this.doc.getElementById('hud-hearts'),
       stabilityText: this.doc.getElementById('hud-stability-text'),
       stabilityFill: this.doc.getElementById('hud-stability-fill'),
@@ -72,6 +73,13 @@ export class HudController {
       } else {
         this.els.checkpointStatus.textContent = 'START';
       }
+    }
+
+    if (this.els.timerValue) {
+      const t = Math.max(0, Number(state.levelTime) || 0);
+      const mins = Math.floor(t / 60);
+      const secs = (t % 60).toFixed(1).padStart(4, '0');
+      this.els.timerValue.textContent = `${String(mins).padStart(2, '0')}:${secs}`;
     }
 
     // Integrity / lives pips
