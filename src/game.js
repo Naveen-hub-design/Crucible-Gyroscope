@@ -360,7 +360,10 @@ export class Game {
           life: 0.3,
         });
       },
-      onLand: (_player, impactVy) => {
+      onLand: (player, impactVy) => {
+        if (player.groundPlatform?.tilting) {
+          player.groundPlatform.applyLandingImpulse(player.x + player.width * 0.5, impactVy);
+        }
         if (this.audio) this.audio.playLand(impactVy);
         this.particles.spawnBurst(this.player.x + this.player.width * 0.5, this.player.y + this.player.height, 5, {
           color: '#b89472',

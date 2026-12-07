@@ -25,6 +25,7 @@ export class Platform {
     this.tiltAngle = 0;
     this.tiltPhase = config.tiltPhase ?? 0;
     this.joltWobble = 0;
+    this.landingDip = 0;
   }
 
   getPivot() {
@@ -55,6 +56,16 @@ export class Platform {
     this.joltWobble = 1.0;
   }
 
+  applyLandingImpulse(impactX, impactVy = 300) {
+    if (!this.tilting) return;
+    const pivotX = this.x + this.width * 0.5;
+    const lever = Math.max(-1, Math.min(1, (impactX - pivotX) / (this.width * 0.5)));
+    const strength = Math.min(1, impactVy / 600);
+    // Stabilized platforms resist landing dip more strongly
+    const resistance = 0.35 + 0.65 * (1 - this.stability / 100);
+    this.landingDip = lever * 0.065 * strength * resistance;
+  }
+
   update(dt, stability, time = 0) {
     this.dx = 0;
     this.dy = 0;
@@ -79,6 +90,11 @@ export class Platform {
     if (this.joltWobble > 0) {
       this.joltWobble = Math.max(0, this.joltWobble - dt * 1.6);
     }
+    if (Math.abs(this.landingDip) > 0.0005) {
+      this.landingDip *= Math.pow(0.08, dt);
+    } else {
+      this.landingDip = 0;
+    }
 
     // Instability determines how much the platform tilts and sways
     const instability = Math.max(0, (100 - stability) / 100);
@@ -98,6 +114,7 @@ export class Platform {
     if (this.joltWobble > 0) {
       targetAngle += Math.sin(time * 24) * 0.07 * this.joltWobble;
     }
+    targetAngle += this.landingDip;
 
     this.tiltAngle += (targetAngle - this.tiltAngle) * Math.min(1, dt * 6);
   }
