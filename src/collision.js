@@ -80,6 +80,25 @@ export function resolveWorldCollisions(player, prevX, prevY, platforms, conveyor
       continue;
     }
 
+    // Ledge-step forgiveness when player's boots graze the very top edge of a solid platform
+    const currBottomSolid = player.y + player.height;
+    if (
+      currBottomSolid <= plat.y + 10 &&
+      player.vy >= -40 &&
+      player.x + player.width > plat.x + 2 &&
+      player.x < plat.x + plat.width - 2
+    ) {
+      player.y = plat.y - player.height;
+      player.vy = 0;
+      player.grounded = true;
+      player.groundPlatform = plat;
+      if (!wasGrounded) {
+        result.landed = true;
+        result.impactVy = preImpactVy;
+      }
+      continue;
+    }
+
     // Side wall push-out
     if (prevRight <= plat.x + 10) {
       player.x = plat.x - player.width;
