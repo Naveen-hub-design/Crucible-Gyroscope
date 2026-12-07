@@ -784,6 +784,23 @@ export class Game {
 
       ctx.restore();
 
+      // Low-integrity molten danger vignette
+      if (this.lives > 0 && this.lives <= 2) {
+        const pulse = 0.14 + 0.08 * Math.sin(this.globalTime * 6);
+        const vig = ctx.createRadialGradient(
+          VIRTUAL_WIDTH * 0.5,
+          VIRTUAL_HEIGHT * 0.5,
+          VIRTUAL_WIDTH * 0.28,
+          VIRTUAL_WIDTH * 0.5,
+          VIRTUAL_HEIGHT * 0.5,
+          VIRTUAL_WIDTH * 0.65
+        );
+        vig.addColorStop(0, 'rgba(255, 50, 20, 0)');
+        vig.addColorStop(1, `rgba(210, 35, 10, ${this.lives === 1 ? pulse * 1.45 : pulse})`);
+        ctx.fillStyle = vig;
+        ctx.fillRect(0, 0, VIRTUAL_WIDTH, VIRTUAL_HEIGHT);
+      }
+
       // Subtle jolt telegraph border pulse
       if (this.joltWarningTimer > 0) {
         const alpha = 0.14 + 0.14 * Math.sin(this.globalTime * 18);
