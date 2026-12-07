@@ -9,7 +9,9 @@ export class ConveyorBelt {
     this.speed = config.speed ?? 120;
     this.adjacentGyroIds = config.adjacentGyroIds ? [...config.adjacentGyroIds] : [];
     this.treadOffset = 0;
+    this.rollerAngle = 0;
     this.reverseFlashTimer = 0;
+    this.imminentReversal = false;
   }
 
   getSurfaceVelocity() {
@@ -28,6 +30,7 @@ export class ConveyorBelt {
 
   update(dt) {
     this.treadOffset = (this.treadOffset + this.direction * this.speed * dt) % 24;
+    this.rollerAngle += (this.direction * this.speed * dt) / Math.max(8, this.height * 0.4);
     if (this.reverseFlashTimer > 0) {
       this.reverseFlashTimer = Math.max(0, this.reverseFlashTimer - dt);
     }
@@ -68,19 +71,35 @@ export class ConveyorBelt {
     }
     ctx.restore();
 
-    // End rollers
+    // Top/bottom friction rails
+    ctx.fillStyle = flash ? 'rgba(92, 225, 230, 0.35)' : 'rgba(205, 127, 50, 0.25)';
+    ctx.fillRect(this.x + r, this.y + 1, this.width - 2 * r, 2);
+    ctx.fillRect(this.x + r, this.y + this.height - 3, this.width - 2 * r, 2);
+
+    // End rollers with rotating spokes
     for (const rx of [this.x + r, this.x + this.width - r]) {
+      const cy = this.y + r;
       ctx.fillStyle = '#3d3339';
       ctx.strokeStyle = '#9e6530';
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.arc(rx, this.y + r, r - 3, 0, Math.PI * 2);
+      ctx.arc(rx, cy, r - 3, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
 
+      ctx.strokeStyle = 'rgba(255, 208, 137, 0.55)';
+      ctx.lineWidth = 1.4;
+      for (let s = 0; s < 3; s++) {
+        const a = this.rollerAngle + (s * Math.PI) / 3;
+        ctx.beginPath();
+        ctx.moveTo(rx + Math.cos(a) * (r - 5), cy + Math.sin(a) * (r - 5));
+        ctx.lineTo(rx - Math.cos(a) * (r - 5), cy - Math.sin(a) * (r - 5));
+        ctx.stroke();
+      }
+
       ctx.fillStyle = '#ffd089';
       ctx.beginPath();
-      ctx.arc(rx, this.y + r, 3, 0, Math.PI * 2);
+      ctx.arc(rx, cy, 3, 0, Math.PI * 2);
       ctx.fill();
     }
 
