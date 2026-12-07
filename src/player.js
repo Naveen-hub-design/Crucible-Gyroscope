@@ -26,6 +26,8 @@ export class Player {
     this.invulnTimer = 0;
 
     this.animTime = 0;
+    this.scaleX = 1;
+    this.scaleY = 1;
     this.state = 'idle'; // idle | run | jump | fall | dead
   }
 
@@ -43,6 +45,8 @@ export class Player {
     this.alive = true;
     this.respawnTimer = 0;
     this.invulnTimer = 1.0;
+    this.scaleX = 1;
+    this.scaleY = 1;
     this.state = 'idle';
   }
 
@@ -122,6 +126,8 @@ export class Player {
       this.coyoteTimer = 0;
       this.jumpBufferTimer = 0;
       this.hasJumped = true;
+      this.scaleX = 0.84;
+      this.scaleY = 1.18;
       if (callbacks.onJump) callbacks.onJump(this);
     }
 
@@ -153,9 +159,17 @@ export class Player {
       level.bounds
     );
 
-    if (col.landed && col.impactVy > 180 && callbacks.onLand) {
-      callbacks.onLand(this, col.impactVy);
+    if (col.landed && col.impactVy > 180) {
+      const squash = Math.min(0.24, (col.impactVy - 180) / 2200);
+      this.scaleX = 1 + squash;
+      this.scaleY = 1 - squash * 0.85;
+      if (callbacks.onLand) callbacks.onLand(this, col.impactVy);
     }
+
+    // Spring squash-and-stretch smoothly back to (1, 1)
+    const relax = Math.min(1, dt * 14);
+    this.scaleX += (1 - this.scaleX) * relax;
+    this.scaleY += (1 - this.scaleY) * relax;
 
     // Animation state
     if (!this.grounded) {
@@ -195,7 +209,7 @@ export class Player {
     }
 
     ctx.translate(cx, bottom - bob);
-    ctx.scale(this.facing, 1);
+    ctx.scale(this.facing * this.scaleX, this.scaleY);
 
     // Flowing forge cloak
     const cloakSwing = this.state === 'run'
