@@ -394,6 +394,14 @@ body {
   cursor: not-allowed;
 }
 
+.btn:focus-visible,
+.icon-btn:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--cyan-stabilized);
+  outline-offset: 2px;
+  box-shadow: 0 0 12px rgba(92, 225, 230, 0.45);
+}
+
 .btn-primary {
   background: linear-gradient(180deg, #ff9924, #d95204);
   color: #190e06;

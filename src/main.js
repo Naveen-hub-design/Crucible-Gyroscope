@@ -198,6 +198,13 @@ function unlockAudioOnGesture() {
   audio.unlock();
 }
 
+document.addEventListener('keydown', (e) => {
+  if (e.code === 'Escape' && (game.state === 'levelSelect' || game.state === 'settings')) {
+    e.preventDefault();
+    game.setState('menu');
+  }
+});
+
 document.addEventListener('click', (e) => {
   const btn = e.target?.closest?.('button');
   if (btn && !btn.disabled) {
