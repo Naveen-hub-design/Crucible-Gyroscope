@@ -187,13 +187,17 @@ export class Gyroscope {
     ctx.stroke();
 
     // Interaction highlight halo when player is in range
-    if (playerNearby || hovered) {
+    if (playerNearby || hovered || this.harmonicBoost) {
       ctx.save();
-      ctx.strokeStyle = this.stability >= 70 ? 'rgba(92, 225, 230, 0.55)' : 'rgba(255, 170, 43, 0.75)';
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = this.harmonicBoost
+        ? 'rgba(92, 225, 230, 0.72)'
+        : this.stability >= 70
+          ? 'rgba(92, 225, 230, 0.55)'
+          : 'rgba(255, 170, 43, 0.75)';
+      ctx.lineWidth = this.harmonicBoost ? 2.5 : 2;
       ctx.setLineDash([6, 5]);
       ctx.beginPath();
-      ctx.arc(this.x, this.y, this.radius + 14, 0, Math.PI * 2);
+      ctx.arc(this.x, this.y, this.radius + (this.harmonicBoost ? 17 : 14), 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
     }
@@ -213,13 +217,26 @@ export class Gyroscope {
     ctx.translate(this.x, this.y);
     ctx.rotate(this.precessionAngle);
 
-    // Precession axis rod
+    // Precession axis rod + top/bottom pivot caps
     ctx.strokeStyle = '#a8703b';
     ctx.lineWidth = 3;
     ctx.beginPath();
     ctx.moveTo(0, -this.radius - 7);
     ctx.lineTo(0, this.radius + 7);
     ctx.stroke();
+
+    // Subtle horizontal equatorial precession ring
+    ctx.strokeStyle = 'rgba(255, 217, 142, 0.25)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, this.radius * 0.94, 6, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.fillStyle = '#ffd98e';
+    ctx.beginPath();
+    ctx.arc(0, -this.radius - 7, 3, 0, Math.PI * 2);
+    ctx.arc(0, this.radius + 7, 3, 0, Math.PI * 2);
+    ctx.fill();
 
     // Outer bronze gimbal ring (3D foreshortened ellipse)
     const outerTilt = Math.max(0.28, Math.abs(Math.cos(this.outerAngle)));
@@ -265,13 +282,20 @@ export class Gyroscope {
     ctx.fill();
     ctx.shadowBlur = 0;
 
-    // Direction chevron on outer rim
+    // Dual direction chevrons on outer poles
     const dirSign = this.rotationDirection;
     ctx.fillStyle = '#ffd98e';
     ctx.beginPath();
-    ctx.moveTo(dirSign * 6, -this.radius - 10);
-    ctx.lineTo(-dirSign * 4, -this.radius - 14);
-    ctx.lineTo(-dirSign * 4, -this.radius - 6);
+    ctx.moveTo(dirSign * 7, -this.radius - 11);
+    ctx.lineTo(-dirSign * 4, -this.radius - 15);
+    ctx.lineTo(-dirSign * 4, -this.radius - 7);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(-dirSign * 7, this.radius + 11);
+    ctx.lineTo(dirSign * 4, this.radius + 15);
+    ctx.lineTo(dirSign * 4, this.radius + 7);
     ctx.closePath();
     ctx.fill();
 
