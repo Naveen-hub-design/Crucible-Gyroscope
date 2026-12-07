@@ -378,6 +378,9 @@ export class Game {
     for (const sp of this.level.slagSplashes) {
       sp.update(dt);
       if (sp.justErupted) {
+        if (this.audio && this.player && Math.abs(sp.x - this.player.x) < 620) {
+          this.audio.playSplashErupt();
+        }
         this.particles.spawnBurst(sp.x, sp.baseY - 4, 10, {
           color: '#ffaa2b',
           speedMin: 60,

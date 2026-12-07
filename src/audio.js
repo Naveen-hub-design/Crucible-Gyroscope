@@ -149,6 +149,15 @@ export class SoundEngine {
     this._playTone({ type: 'sine', freqStart: 140, freqEnd: 290, duration: 0.09, gain: 0.06 });
   }
 
+  playSplashErupt() {
+    this._playNoise({ duration: 0.22, filterFreq: 680, filterType: 'bandpass', gain: 0.14 });
+    this._playTone({ type: 'triangle', freqStart: 150, freqEnd: 340, duration: 0.16, gain: 0.11 });
+  }
+
+  playUiClick() {
+    this._playTone({ type: 'triangle', freqStart: 460, freqEnd: 320, duration: 0.06, gain: 0.12 });
+  }
+
   playCheckpoint() {
     this._playTone({ type: 'triangle', freqStart: 523.25, freqEnd: 523.25, duration: 0.18, gain: 0.2 });
     this._playTone({ type: 'triangle', freqStart: 659.25, freqEnd: 659.25, duration: 0.24, gain: 0.2, delay: 0.09 });
