@@ -198,6 +198,14 @@ function unlockAudioOnGesture() {
   audio.unlock();
 }
 
+document.addEventListener('click', (e) => {
+  const btn = e.target?.closest?.('button');
+  if (btn && !btn.disabled) {
+    unlockAudioOnGesture();
+    audio.playUiClick();
+  }
+});
+
 document.getElementById('btn-play')?.addEventListener('click', () => {
   unlockAudioOnGesture();
   const nextHall = Math.min(LEVEL_METADATA.length, storage.data.unlockedLevel);
