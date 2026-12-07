@@ -254,8 +254,24 @@ export class MovingHazard {
     if (!ctx) return;
     ctx.save();
 
+    // Subtle patrol travel track between start and end positions
+    ctx.strokeStyle = 'rgba(255, 110, 40, 0.22)';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([4, 5]);
+    ctx.beginPath();
+    ctx.moveTo(this.startX + this.width * 0.5, this.startY + this.height * 0.5);
+    ctx.lineTo(this.endX + this.width * 0.5, this.endY + this.height * 0.5);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
     const cx = this.x + this.width * 0.5;
     const cy = this.y + this.height * 0.5;
+
+    // Outer thermal danger aura
+    ctx.fillStyle = 'rgba(255, 90, 20, 0.14)';
+    ctx.beginPath();
+    ctx.arc(cx, cy, this.width * 0.68, 0, Math.PI * 2);
+    ctx.fill();
 
     // Overhead support chain
     ctx.strokeStyle = '#5e504c';
