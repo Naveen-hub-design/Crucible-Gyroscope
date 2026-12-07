@@ -14,7 +14,10 @@ export class Gyroscope {
     this.rotationDirection = config.rotationDirection ?? 1;
     this.innerAngle = config.innerAngle ?? 0;
     this.outerAngle = config.outerAngle ?? 0.6;
+    this.spinVelocity = this.rotationDirection * (0.45 + (this.stability / 100) * 1.45);
     this.precessionAngle = 0;
+    this.precessionVelocity = 0;
+    this.harmonicBoost = false;
 
     this.connectedPlatformIds = config.connectedPlatformIds ? [...config.connectedPlatformIds] : [];
     this.adjacentConveyorIds = config.adjacentConveyorIds ? [...config.adjacentConveyorIds] : [];
@@ -58,6 +61,8 @@ export class Gyroscope {
     this.lockTimer = 5.2;
     this.pulseTimer = 0.85;
     this.precessionAngle *= 0.25;
+    this.precessionVelocity *= 0.2;
+    this.spinVelocity += this.rotationDirection * 1.6;
     this.active = true;
     return true;
   }
@@ -70,7 +75,8 @@ export class Gyroscope {
   applyJolt(amount = 24) {
     this.stability = Math.max(this.minStability, this.stability - amount);
     this.lockTimer = Math.max(0, this.lockTimer - 1.8);
-    this.precessionAngle += this.rotationDirection * 0.22;
+    this.precessionVelocity += this.rotationDirection * 1.85;
+    this.spinVelocity *= 0.65;
     this.active = this.stability >= 65;
   }
 
@@ -84,28 +90,31 @@ export class Gyroscope {
 
     if (this.lockTimer > 0) {
       this.lockTimer = Math.max(0, this.lockTimer - dt);
-      // Slight settling toward 100 while locked if recently activated
       if (this.stability < 100 && this.pulseTimer > 0) {
         this.stability = Math.min(100, this.stability + 22 * dt);
       }
     } else if (this.stability > this.minStability) {
+      const decayMultiplier = this.harmonicBoost ? 0.6 : 1.0;
       this.stability = Math.max(
         this.minStability,
-        this.stability - this.stabilityDecayRate * dt
+        this.stability - this.stabilityDecayRate * decayMultiplier * dt
       );
     }
 
     this.active = this.stability >= 65;
 
-    // Gimbal ring angular velocity scales with stability
-    const speedFactor = 0.45 + (this.stability / 100) * 1.45;
-    this.outerAngle += this.rotationDirection * 1.8 * speedFactor * dt;
-    this.innerAngle -= this.rotationDirection * 3.1 * speedFactor * dt;
+    // Smooth angular inertia toward target spin velocity
+    const targetSpin = this.rotationDirection * (0.45 + (this.stability / 100) * 1.45);
+    this.spinVelocity += (targetSpin - this.spinVelocity) * Math.min(1, dt * 5.0);
+    this.outerAngle += 1.8 * this.spinVelocity * dt;
+    this.innerAngle -= 3.1 * this.spinVelocity * dt;
 
-    // Precession leans further off-axis when stability drops
+    // Damped spring precession physics
     const instabilityRatio = 1 - this.stability / 100;
     const targetPrecession = instabilityRatio * 0.45 * this.rotationDirection;
-    this.precessionAngle += (targetPrecession - this.precessionAngle) * Math.min(1, dt * 4.5);
+    const springAccel = (targetPrecession - this.precessionAngle) * 28 - this.precessionVelocity * 5.5;
+    this.precessionVelocity += springAccel * dt;
+    this.precessionAngle += this.precessionVelocity * dt;
   }
 
   renderConduits(ctx, platforms, conveyors, time) {
