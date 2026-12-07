@@ -412,6 +412,9 @@ export class Game {
         if (player.groundPlatform?.tilting) {
           player.groundPlatform.applyLandingImpulse(player.x + player.width * 0.5, impactVy);
         }
+        if (impactVy > 460 && this.storage?.data?.settings?.screenShake !== false) {
+          this.camera.shake = Math.max(this.camera.shake, 3.2);
+        }
         if (this.audio) this.audio.playLand(impactVy);
         this.particles.spawnBurst(this.player.x + this.player.width * 0.5, this.player.y + this.player.height, 5, {
           color: '#b89472',
@@ -539,13 +542,14 @@ export class Game {
 
     this.particles.update(dt);
 
-    // Smooth camera follow
+    // Smooth camera follow with gentle directional lookahead
+    const lookAheadOffset = this.player.facing * 55;
     const targetCamX = clamp(
-      this.player.x + this.player.width * 0.5 - VIRTUAL_WIDTH * 0.42,
+      this.player.x + this.player.width * 0.5 + lookAheadOffset - VIRTUAL_WIDTH * 0.42,
       0,
       Math.max(0, this.level.bounds.width - VIRTUAL_WIDTH)
     );
-    this.camera.x += (targetCamX - this.camera.x) * Math.min(1, dt * 7.5);
+    this.camera.x += (targetCamX - this.camera.x) * Math.min(1, dt * 6.5);
     if (this.camera.shake > 0) {
       this.camera.shake = Math.max(0, this.camera.shake - dt * 24);
     }
