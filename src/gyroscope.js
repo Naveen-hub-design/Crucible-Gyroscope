@@ -166,6 +166,30 @@ export class Gyroscope {
     ctx.lineTo(x2, (y1 + y2) * 0.5);
     ctx.lineTo(x2, y2);
     ctx.stroke();
+
+    // Traveling energy pulse along the 3-segment conduit path
+    const midY = (y1 + y2) * 0.5;
+    const t = (time * (energized ? 0.9 : 0.45)) % 1;
+    let px = x1;
+    let py = y1;
+    if (t < 0.25) {
+      const u = t / 0.25;
+      py = y1 + (midY - y1) * u;
+    } else if (t < 0.75) {
+      const u = (t - 0.25) / 0.5;
+      px = x1 + (x2 - x1) * u;
+      py = midY;
+    } else {
+      const u = (t - 0.75) / 0.25;
+      px = x2;
+      py = midY + (y2 - midY) * u;
+    }
+
+    ctx.globalAlpha = energized ? 0.95 : 0.55;
+    ctx.fillStyle = energized ? '#bff8fa' : color;
+    ctx.beginPath();
+    ctx.arc(px, py, energized ? 3.5 : 2.5, 0, Math.PI * 2);
+    ctx.fill();
     ctx.restore();
   }
 
