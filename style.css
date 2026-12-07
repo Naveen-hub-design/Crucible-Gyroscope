@@ -634,6 +634,16 @@ kbd {
   color: #cabaa6;
 }
 
+.star-strip {
+  font-size: 0.95rem;
+  letter-spacing: 0.1em;
+  color: var(--molten-gold);
+}
+
+.star-strip .star-off {
+  color: rgba(160, 145, 130, 0.3);
+}
+
 /* Settings & Stats */
 .settings-list {
   display: flex;

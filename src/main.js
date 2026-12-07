@@ -1,4 +1,4 @@
-import { SaveStorage } from './storage.js';
+import { SaveStorage, computeStarRating } from './storage.js';
 import { InputHandler } from './input.js';
 import { SoundEngine } from './audio.js';
 import { HudController } from './hud.js';
@@ -43,11 +43,19 @@ const game = new Game({
   onStateChange: syncOverlays,
 });
 
+function formatStarsHtml(stars = 0) {
+  let html = '<span class="star-strip" aria-label="' + stars + ' of 3 stars">';
+  for (let i = 1; i <= 3; i++) {
+    html += i <= stars ? '★' : '<span class="star-off">★</span>';
+  }
+  return html + '</span>';
+}
+
 function renderMainProgress() {
   const el = document.getElementById('menu-progress-summary');
   if (!el) return;
-  const done = storage.getCompletedCount();
-  el.textContent = `Campaign Progress: ${done} / ${TOTAL_ROUNDS} Rounds Completed`;
+  const stats = storage.getTotalCampaignStats();
+  el.textContent = `Campaign: ${stats.completedCount} / ${TOTAL_ROUNDS} Rounds · ★ ${stats.totalStars} / ${stats.maxStars}`;
 }
 
 function renderLevelCards() {
@@ -71,6 +79,7 @@ function renderLevelCards() {
 
     const statusLabel = record?.completed ? 'COMPLETED' : unlocked ? 'OPEN' : 'LOCKED';
     const statusClass = record?.completed ? 'done' : unlocked ? 'open' : 'locked';
+    const starsHtml = record?.completed ? formatStarsHtml(record.bestStars || 1) : '';
     const metaInfo = record?.completed
       ? `${meta.difficulty} · Best: ${record.bestTime.toFixed(1)}s · Deaths: ${record.bestDeaths}`
       : `Difficulty: ${meta.difficulty}`;
@@ -85,6 +94,7 @@ function renderLevelCards() {
         <p>${meta.subtitle}</p>
       </div>
       <div>
+        ${starsHtml}
         <div class="level-meta">${metaInfo}</div>
       </div>
     `;
@@ -127,8 +137,9 @@ function renderCompleteScreen() {
   if (diffBadge) diffBadge.textContent = meta.difficulty;
   title.textContent = meta.name.toUpperCase();
   msg.textContent = meta.completionMessage;
+  const roundStars = computeStarRating(game.deaths, game.levelTime);
   if (prog) {
-    prog.textContent = `Campaign Progress: ${storage.getCompletedCount()} / ${TOTAL_ROUNDS} Rounds Completed`;
+    prog.innerHTML = `${formatStarsHtml(roundStars)} · Campaign: ${storage.getCompletedCount()} / ${TOTAL_ROUNDS} Rounds`;
   }
 
   stats.innerHTML = `
@@ -151,8 +162,8 @@ function renderVictoryScreen() {
   if (stats) {
     stats.innerHTML = `
       <div class="stat-box"><span>Rounds</span><strong>${campaign.completedCount} / ${campaign.totalRounds}</strong></div>
+      <div class="stat-box"><span>Stars Earned</span><strong>★ ${campaign.totalStars} / ${campaign.maxStars}</strong></div>
       <div class="stat-box"><span>Total Best Time</span><strong>${campaign.totalTime.toFixed(1)}s</strong></div>
-      <div class="stat-box"><span>Total Best Deaths</span><strong>${campaign.totalDeaths}</strong></div>
     `;
   }
 }
