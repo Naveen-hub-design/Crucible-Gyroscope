@@ -842,7 +842,7 @@ export class Game {
       ctx.arc(fx, 480, 190, 0, Math.PI * 2);
       ctx.fill();
 
-      // Furnace arch silhouette
+      // Furnace arch silhouette + molten hearth glow
       ctx.fillStyle = 'rgba(20, 16, 20, 0.85)';
       ctx.beginPath();
       ctx.arc(fx, 420, 74, Math.PI, 0);
@@ -850,6 +850,25 @@ export class Game {
       ctx.lineTo(fx - 74, 720);
       ctx.closePath();
       ctx.fill();
+
+      // Inner furnace grate firelight & rising smoke plume
+      const flame = 0.45 + 0.25 * Math.sin(this.globalTime * 4 + i * 1.7);
+      ctx.fillStyle = `rgba(255, 118, 28, ${flame})`;
+      ctx.beginPath();
+      ctx.arc(fx, 495, 26, Math.PI, 0);
+      ctx.lineTo(fx + 26, 545);
+      ctx.lineTo(fx - 26, 545);
+      ctx.closePath();
+      ctx.fill();
+
+      for (let p = 0; p < 3; p++) {
+        const py = ((this.globalTime * 28 + p * 65 + i * 31) % 210);
+        const px = fx + Math.sin(this.globalTime * 1.3 + p + i) * 14;
+        ctx.fillStyle = `rgba(92, 82, 86, ${(1 - py / 210) * 0.22})`;
+        ctx.beginPath();
+        ctx.arc(px, 340 - py, 14 + py * 0.12, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
     ctx.restore();
 
