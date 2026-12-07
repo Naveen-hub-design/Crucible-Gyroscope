@@ -119,9 +119,12 @@ export class HudController {
         if (state.activationCount > 0 && mod === 0) {
           this.els.reversalBadge.textContent = '3/3 REVERSED!';
           this.els.reversalBadge.classList.add('imminent');
+        } else if (remaining === 1) {
+          this.els.reversalBadge.textContent = '2/3 NEXT: REV!';
+          this.els.reversalBadge.classList.add('imminent');
         } else {
           this.els.reversalBadge.textContent = `Rev in ${remaining}`;
-          this.els.reversalBadge.classList.toggle('imminent', remaining === 1);
+          this.els.reversalBadge.classList.remove('imminent');
         }
       } else {
         this.els.reversalBadge.classList.add('hidden');

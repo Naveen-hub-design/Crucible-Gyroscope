@@ -309,7 +309,9 @@ export class Game {
     }
 
     // Update conveyors & hazards
+    const reversalNext = this.activationCount % 3 === 2;
     for (const conv of this.level.conveyors) {
+      conv.imminentReversal = reversalNext;
       conv.update(dt);
     }
     for (const crust of this.level.coolingCrusts) {

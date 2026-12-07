@@ -107,18 +107,19 @@ export class ConveyorBelt {
     const midX = this.x + this.width * 0.5;
     const signY = this.y - 16;
     ctx.fillStyle = 'rgba(18, 14, 18, 0.85)';
-    ctx.strokeStyle = flash ? '#5ce1e6' : 'rgba(255, 170, 43, 0.7)';
-    ctx.lineWidth = 1.2;
+    ctx.strokeStyle = flash ? '#5ce1e6' : this.imminentReversal ? '#ffd27d' : 'rgba(255, 170, 43, 0.7)';
+    ctx.lineWidth = this.imminentReversal ? 1.8 : 1.2;
     ctx.beginPath();
-    ctx.roundRect(midX - 24, signY - 9, 48, 16, 4);
+    ctx.roundRect(midX - 28, signY - 9, 56, 16, 4);
     ctx.fill();
     ctx.stroke();
 
-    ctx.fillStyle = flash ? '#5ce1e6' : '#ffd98e';
+    ctx.fillStyle = flash ? '#5ce1e6' : this.imminentReversal ? '#fff3cc' : '#ffd98e';
     ctx.font = 'bold 11px "Segoe UI", sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(this.direction > 0 ? '>>>' : '<<<', midX, signY - 1);
+    const arrows = this.direction > 0 ? '>>>' : '<<<';
+    ctx.fillText(this.imminentReversal ? `${arrows} !` : arrows, midX, signY - 1);
 
     ctx.restore();
   }
