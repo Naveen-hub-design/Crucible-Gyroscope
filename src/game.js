@@ -31,6 +31,8 @@ export class Game {
     this.joltTimer = 0;
     this.joltWarningTimer = 0;
     this.roundIntroTimer = 0;
+    this.wasHarmonicLocked = false;
+    this.warningTickTimer = 0;
     this.bubbleTimer = 0;
     this.ambientTimer = 0;
     this.globalTime = 0;
@@ -71,6 +73,8 @@ export class Game {
     this.joltTimer = this.level.joltInterval;
     this.joltWarningTimer = 0;
     this.roundIntroTimer = 3.4;
+    this.wasHarmonicLocked = false;
+    this.warningTickTimer = 0;
     this.camera = { x: 0, y: 0, shake: 0 };
 
     this.setState('playing');
@@ -299,9 +303,25 @@ export class Game {
       this.level.gyroscopes.length >= 2 &&
       this.level.gyroscopes.every((g) => g.stability >= 80);
 
+    if (harmonicLocked && !this.wasHarmonicLocked) {
+      if (this.audio) this.audio.playHarmonicLock();
+      if (this.hud) this.hud.showToast('HARMONIC LOCK ENGAGED · DECAY SLOWED', 1.8);
+    }
+    this.wasHarmonicLocked = harmonicLocked;
+
     for (const gyro of this.level.gyroscopes) {
       gyro.harmonicBoost = harmonicLocked;
       gyro.update(dt);
+    }
+
+    if (this.joltWarningTimer > 0) {
+      this.warningTickTimer -= dt;
+      if (this.warningTickTimer <= 0) {
+        this.warningTickTimer = 0.4;
+        if (this.audio) this.audio.playWarningTick();
+      }
+    } else {
+      this.warningTickTimer = 0;
     }
 
     for (const plat of this.level.platforms) {

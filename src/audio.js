@@ -126,6 +126,15 @@ export class SoundEngine {
     this._playTone({ type: 'sine', freqStart: 495, freqEnd: 660, duration: 0.26, gain: 0.14, delay: 0.08 });
   }
 
+  playHarmonicLock() {
+    this._playTone({ type: 'sine', freqStart: 587.33, freqEnd: 587.33, duration: 0.28, gain: 0.14 });
+    this._playTone({ type: 'sine', freqStart: 880, freqEnd: 880, duration: 0.34, gain: 0.12, delay: 0.06 });
+  }
+
+  playWarningTick() {
+    this._playTone({ type: 'square', freqStart: 520, freqEnd: 420, duration: 0.06, gain: 0.06 });
+  }
+
   playConveyorReverse() {
     this._playTone({ type: 'square', freqStart: 160, freqEnd: 95, duration: 0.18, gain: 0.15 });
     this._playTone({ type: 'sawtooth', freqStart: 240, freqEnd: 480, duration: 0.25, gain: 0.14, delay: 0.1 });
