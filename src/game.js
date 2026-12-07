@@ -267,6 +267,13 @@ export class Game {
           this.setState('gameOver');
         } else {
           this.player.resetToCheckpoint(this.activeCheckpoint.x, this.activeCheckpoint.y);
+          // Prevent softlocks/unfair bridge drops right after checkpoint respawn
+          for (const gyro of this.level.gyroscopes) {
+            if (Math.abs(gyro.x - this.activeCheckpoint.x) < 420 && gyro.stability < 65) {
+              gyro.stability = 72;
+              gyro.lockTimer = Math.max(gyro.lockTimer, 2.5);
+            }
+          }
           this.particles.spawnShockwave(this.activeCheckpoint.x + 14, this.activeCheckpoint.y - 20, '#ffd27d', 60);
         }
       }
