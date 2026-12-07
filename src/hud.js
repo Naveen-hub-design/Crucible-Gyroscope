@@ -18,6 +18,7 @@ export class HudController {
       stabilityText: this.doc.getElementById('hud-stability-text'),
       stabilityFill: this.doc.getElementById('hud-stability-fill'),
       activationCount: this.doc.getElementById('hud-activation-count'),
+      nodesCount: this.doc.getElementById('hud-nodes-count'),
       reversalBadge: this.doc.getElementById('hud-reversal-badge'),
       conveyorPill: this.doc.getElementById('hud-conveyor-pill'),
       conveyorDir: this.doc.getElementById('hud-conveyor-dir'),
@@ -115,9 +116,12 @@ export class HudController {
       }
     }
 
-    // Activation counter & 3rd-activation reversal status
+    // Activation counter & stabilized node summary
     if (this.els.activationCount) {
       this.els.activationCount.textContent = String(state.activationCount);
+    }
+    if (this.els.nodesCount) {
+      this.els.nodesCount.textContent = `${state.activeGyros ?? 0}/${state.totalGyros ?? 0}`;
     }
     if (this.els.reversalBadge) {
       if (state.hasConveyors) {

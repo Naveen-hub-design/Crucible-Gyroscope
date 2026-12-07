@@ -595,6 +595,8 @@ export class Game {
         lives: this.maxLives,
         maxLives: this.maxLives,
         stability: 100,
+        activeGyros: 0,
+        totalGyros: 0,
         activationCount: 0,
         hasConveyors: false,
         conveyorSummary: '',
@@ -700,6 +702,8 @@ export class Game {
       harmonicLocked:
         this.level.gyroscopes.length >= 2 &&
         this.level.gyroscopes.every((g) => g.stability >= 80),
+      activeGyros: this.level.gyroscopes.filter((g) => g.active).length,
+      totalGyros: this.level.gyroscopes.length,
       activationCount: this.activationCount,
       hasConveyors: this.level.conveyors.length > 0,
       conveyorSummary,
