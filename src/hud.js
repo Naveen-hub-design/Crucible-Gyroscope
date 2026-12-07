@@ -31,6 +31,7 @@ export class HudController {
       introQuote: this.doc.getElementById('intro-round-quote'),
       tutorialBanner: this.doc.getElementById('hud-tutorial-banner'),
       tutorialText: this.doc.getElementById('hud-tutorial-text'),
+      keyHints: this.doc.getElementById('hud-key-hints'),
       toast: this.doc.getElementById('hud-toast'),
       muteBtn: this.doc.getElementById('btn-hud-mute'),
     };
@@ -181,6 +182,11 @@ export class HudController {
       } else {
         this.els.tutorialBanner.classList.add('hidden');
       }
+    }
+
+    if (this.els.keyHints) {
+      const showHints = state.levelId === 1 || state.levelId === 4;
+      this.els.keyHints.classList.toggle('hidden', !showHints);
     }
 
     if (this.els.muteBtn) {
