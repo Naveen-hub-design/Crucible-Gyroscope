@@ -367,6 +367,20 @@ export class Game {
           life: 0.25,
         });
       },
+      onSprintStep: (player) => {
+        this.particles.spawn({
+          x: player.x + (player.facing > 0 ? 4 : player.width - 4),
+          y: player.y + player.height - 2,
+          vx: -player.facing * (35 + Math.random() * 45),
+          vy: -25 - Math.random() * 35,
+          size: 2.2,
+          endSize: 0.3,
+          life: 0.28,
+          gravity: 280,
+          color: '#ffaa2b',
+          glow: true,
+        });
+      },
     });
 
     // Checkpoints

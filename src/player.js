@@ -26,6 +26,7 @@ export class Player {
     this.invulnTimer = 0;
 
     this.animTime = 0;
+    this.runSparkTimer = 0;
     this.scaleX = 1;
     this.scaleY = 1;
     this.state = 'idle'; // idle | run | jump | fall | dead
@@ -174,10 +175,19 @@ export class Player {
     // Animation state
     if (!this.grounded) {
       this.state = this.vy < 0 ? 'jump' : 'fall';
+      this.runSparkTimer = 0;
     } else if (Math.abs(this.vx) > 25) {
       this.state = 'run';
+      if (Math.abs(this.vx) > 210) {
+        this.runSparkTimer += dt;
+        if (this.runSparkTimer >= 0.14) {
+          this.runSparkTimer = 0;
+          if (callbacks.onSprintStep) callbacks.onSprintStep(this);
+        }
+      }
     } else {
       this.state = 'idle';
+      this.runSparkTimer = 0;
     }
   }
 
