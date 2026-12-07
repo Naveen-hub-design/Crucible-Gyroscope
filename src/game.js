@@ -350,6 +350,17 @@ export class Game {
     }
     for (const sp of this.level.slagSplashes) {
       sp.update(dt);
+      if (sp.justErupted) {
+        this.particles.spawnBurst(sp.x, sp.baseY - 4, 10, {
+          color: '#ffaa2b',
+          speedMin: 60,
+          speedMax: 185,
+          angleMin: -Math.PI * 0.8,
+          angleMax: -Math.PI * 0.2,
+          gravity: 420,
+          life: 0.65,
+        });
+      }
     }
 
     // Handle gyroscope interaction (Keyboard [E]/[F]/[Q] or Mouse Click on gyroscope)

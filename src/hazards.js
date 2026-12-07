@@ -315,11 +315,14 @@ export class SlagSplash {
     this.cycleDuration = this.idleDuration + this.warningDuration + this.eruptDuration;
     this.elapsed = this.initialOffset;
     this.state = 'idle';
+    this.justErupted = false;
     this.currentY = this.baseY;
     this.progress = 0;
   }
 
   update(dt) {
+    const prevState = this.state;
+    this.justErupted = false;
     this.elapsed += dt;
     const mod = ((this.elapsed % this.cycleDuration) + this.cycleDuration) % this.cycleDuration;
     if (mod < this.idleDuration) {
@@ -336,6 +339,9 @@ export class SlagSplash {
       // Parabolic arc 4*p*(1-p) peaking at p=0.5
       const arc = 4 * this.progress * (1 - this.progress);
       this.currentY = this.baseY - arc * this.peakHeight;
+      if (prevState !== 'erupting') {
+        this.justErupted = true;
+      }
     }
   }
 
