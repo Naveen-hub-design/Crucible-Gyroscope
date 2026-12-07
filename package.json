@@ -1,0 +1,17 @@
+{
+  "name": "crucible-gyroscope",
+  "version": "1.0.0",
+  "description": "Crucible Gyroscope - A 2D industrial-fantasy foundry platformer with molten-slag gyroscopes, tilting platforms, and conveyor reversal mechanics.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/verify_game.js",
+    "check": "node -e \"import('node:fs').then(async fs => { const { execSync } = await import('node:child_process'); const files = ['src/main.js','src/game.js','src/player.js','src/physics.js','src/collision.js','src/gyroscope.js','src/platforms.js','src/conveyors.js','src/hazards.js','src/levels.js','src/particles.js','src/audio.js','src/hud.js','src/input.js','src/storage.js','tests/verify_game.js']; for (const f of files) { execSync('node --check ' + f, { stdio: 'inherit' }); } const html = fs.readFileSync('index.html','utf8'); const missing = []; for (const f of ['src/main.js','src/hud.js']) { const code = fs.readFileSync(f,'utf8'); for (const m of code.matchAll(/getElementById\\('([^']+)'\\)/g)) { if (!html.includes('id=\\\"'+m[1]+'\\\"')) missing.push(f+': #'+m[1]); } } for (const a of ['style.css','src/main.js']) { if (!fs.existsSync(a)) missing.push(a); } if (missing.length) { console.error('Missing DOM/assets:', missing); process.exit(1); } console.log('All syntax, DOM ID, and asset checks passed.'); })\""
+  },
+  "keywords": [
+    "2d-platformer",
+    "html5-canvas",
+    "game",
+    "gyroscope"
+  ],
+  "license": "MIT"
+}

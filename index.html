@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Crucible Gyroscope</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-shell">
+    <canvas id="game-canvas" aria-label="Crucible Gyroscope Game Canvas"></canvas>
+
+    <!-- Top Gameplay Quick Controls (Minimal, unobtrusive) -->
+    <div id="hud-overlay" class="hidden" aria-live="polite">
+      <div class="hud-top-bar">
+        <div class="hud-left-cluster">
+          <div class="hud-pill" id="hud-level-badge">
+            <span class="hud-label">ROUND</span>
+            <span class="hud-value" id="hud-level-name">1/10 · The First Spark</span>
+          </div>
+          <div class="hud-pill" id="hud-campaign-pill">
+            <span class="hud-label">CAMPAIGN</span>
+            <span class="hud-value" id="hud-campaign-progress">0/10</span>
+          </div>
+          <div class="hud-pill" id="hud-lives-pill">
+            <span class="hud-label">INTEGRITY</span>
+            <span class="hud-hearts" id="hud-hearts"></span>
+          </div>
+          <div class="hud-pill" id="hud-checkpoint-pill">
+            <span class="hud-label">CHECKPOINT</span>
+            <span class="hud-value" id="hud-checkpoint-status">START</span>
+          </div>
+        </div>
+
+        <div class="hud-center-cluster">
+          <div class="hud-meter-card">
+            <div class="hud-meter-header">
+              <span class="hud-label">GYRO STABILITY</span>
+              <span class="hud-value" id="hud-stability-text">100%</span>
+            </div>
+            <div class="hud-meter-track">
+              <div class="hud-meter-fill" id="hud-stability-fill"></div>
+            </div>
+          </div>
+
+          <div class="hud-pill" id="hud-activation-pill">
+            <span class="hud-label">ACTIVATIONS</span>
+            <span class="hud-value" id="hud-activation-count">0</span>
+            <span class="hud-subbadge" id="hud-reversal-badge"></span>
+          </div>
+
+          <div class="hud-pill hidden" id="hud-conveyor-pill">
+            <span class="hud-label">CONVEYORS</span>
+            <span class="hud-value" id="hud-conveyor-dir">→ RIGHT</span>
+          </div>
+
+          <div class="hud-pill hud-warning-pill hidden" id="hud-warning-pill">
+            <span class="hud-label">ALERT</span>
+            <span class="hud-value" id="hud-warning-text"></span>
+          </div>
+        </div>
+
+        <div class="hud-right-cluster">
+          <button type="button" class="icon-btn" id="btn-hud-mute" title="Toggle Sound (M)" aria-label="Toggle Sound">🔊</button>
+          <button type="button" class="icon-btn" id="btn-hud-restart" title="Restart Level (R)" aria-label="Restart Level">↻</button>
+          <button type="button" class="icon-btn" id="btn-hud-pause" title="Pause (Esc / P)" aria-label="Pause">⏸</button>
+        </div>
+      </div>
+
+      <div id="hud-round-intro" class="round-intro-card hidden">
+        <div class="round-intro-top">
+          <span class="round-intro-num" id="intro-round-num">ROUND 1 / 10</span>
+          <span class="round-intro-diff" id="intro-round-diff">Beginner</span>
+        </div>
+        <h2 id="intro-round-title">THE FIRST SPARK</h2>
+        <p id="intro-round-quote"></p>
+      </div>
+
+      <div id="hud-tutorial-banner" class="tutorial-banner hidden">
+        <span class="tutorial-rune">⚙</span>
+        <span id="hud-tutorial-text"></span>
+      </div>
+
+      <div id="hud-toast" class="hud-toast hidden"></div>
+    </div>
+
+    <!-- Main Menu -->
+    <section id="menu-main" class="overlay-screen">
+      <div class="foundry-panel menu-card">
+        <div class="panel-rivets"><span></span><span></span><span></span><span></span></div>
+        <div class="title-crest">
+          <div class="crest-ring"></div>
+          <div class="crest-core"></div>
+        </div>
+        <p class="eyebrow">INDUSTRIAL FANTASY PLATFORMER</p>
+        <h1 class="game-title">CRUCIBLE GYROSCOPE</h1>
+        <p class="game-subtitle">
+          Harness molten-slag gimbal mechanisms to stabilize tilting smelting bridges and survive the foundry halls.
+        </p>
+
+        <div class="menu-progress-strip" id="menu-progress-summary">
+          Campaign Progress: 0 / 10 Rounds Completed
+        </div>
+
+        <div class="menu-actions">
+          <button type="button" class="btn btn-primary" id="btn-play">Enter Foundry</button>
+          <button type="button" class="btn btn-secondary" id="btn-level-select">Select Round (10)</button>
+          <button type="button" class="btn btn-secondary" id="btn-settings">Audio &amp; Controls</button>
+        </div>
+
+        <div class="controls-legend">
+          <span><kbd>A</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>→</kbd> Move</span>
+          <span><kbd>Space</kbd> / <kbd>W</kbd> / <kbd>↑</kbd> Jump</span>
+          <span><kbd>E</kbd> or <kbd>Click</kbd> Activate Gyro</span>
+          <span><kbd>R</kbd> Restart · <kbd>Esc</kbd> Pause</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Level Selection Screen -->
+    <section id="menu-levels" class="overlay-screen hidden">
+      <div class="foundry-panel wide-card levels-panel">
+        <div class="panel-rivets"><span></span><span></span><span></span><span></span></div>
+        <h2 class="panel-heading">CAMPAIGN · 10 FOUNDRY ROUNDS</h2>
+        <div class="menu-progress-strip" id="levels-campaign-summary">
+          Campaign Progress: 0 / 10 Rounds Completed
+        </div>
+        <div class="level-grid" id="level-cards-container"></div>
+        <div class="panel-footer">
+          <button type="button" class="btn btn-secondary" id="btn-levels-back">Back to Menu</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Settings Screen -->
+    <section id="menu-settings" class="overlay-screen hidden">
+      <div class="foundry-panel menu-card">
+        <div class="panel-rivets"><span></span><span></span><span></span><span></span></div>
+        <h2 class="panel-heading">FOUNDRY SETTINGS</h2>
+
+        <div class="settings-list">
+          <label class="setting-row">
+            <span>Master Volume</span>
+            <input type="range" id="setting-volume" min="0" max="100" value="70" />
+          </label>
+          <label class="setting-row toggle-row">
+            <span>Mute All Sound</span>
+            <input type="checkbox" id="setting-mute" />
+          </label>
+          <label class="setting-row toggle-row">
+            <span>Camera Shake on Jolts</span>
+            <input type="checkbox" id="setting-shake" checked />
+          </label>
+        </div>
+
+        <div class="controls-box">
+          <h3>Controls</h3>
+          <ul>
+            <li><strong>Move:</strong> A / D or Left / Right Arrow</li>
+            <li><strong>Jump:</strong> Space, W, or Up Arrow</li>
+            <li><strong>Activate Gyroscope:</strong> E, F, or Left-Click near/on Gyroscope</li>
+            <li><strong>Reverse Spin Direction:</strong> Q or Right-Click on Gyroscope</li>
+            <li><strong>Pause / Restart:</strong> Esc or P / R</li>
+          </ul>
+        </div>
+
+        <div class="panel-footer split-footer">
+          <button type="button" class="btn btn-danger" id="btn-reset-progress">Reset Saved Progress</button>
+          <button type="button" class="btn btn-primary" id="btn-settings-back">Done</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pause Menu -->
+    <section id="menu-pause" class="overlay-screen hidden">
+      <div class="foundry-panel menu-card">
+        <div class="panel-rivets"><span></span><span></span><span></span><span></span></div>
+        <h2 class="panel-heading">HALL PAUSED</h2>
+        <div class="settings-list compact">
+          <label class="setting-row">
+            <span>Sound Volume</span>
+            <input type="range" id="pause-volume" min="0" max="100" value="70" />
+          </label>
+          <label class="setting-row toggle-row">
+            <span>Mute Sound</span>
+            <input type="checkbox" id="pause-mute" />
+          </label>
+        </div>
+        <div class="menu-actions">
+          <button type="button" class="btn btn-primary" id="btn-resume">Resume</button>
+          <button type="button" class="btn btn-secondary" id="btn-pause-restart">Restart Hall</button>
+          <button type="button" class="btn btn-secondary" id="btn-pause-levels">Hall Select</button>
+          <button type="button" class="btn btn-secondary" id="btn-pause-main">Main Menu</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Level Complete Screen -->
+    <section id="menu-complete" class="overlay-screen hidden">
+      <div class="foundry-panel menu-card" id="complete-panel">
+        <div class="panel-rivets"><span></span><span></span><span></span><span></span></div>
+        <p class="eyebrow" id="complete-eyebrow">ROUND 1 / 10 STABILIZED</p>
+        <span class="difficulty-badge" id="complete-difficulty">Beginner</span>
+        <h2 class="panel-heading" id="complete-title">THE FIRST SPARK</h2>
+        <p class="game-subtitle" id="complete-message">
+          The molten gimbal holds steady and the foundry gate opens.
+        </p>
+        <div class="menu-progress-strip" id="complete-campaign-progress">
+          Campaign: 1 / 10 Rounds Completed
+        </div>
+        <div class="stats-grid" id="complete-stats"></div>
+        <div class="menu-actions">
+          <button type="button" class="btn btn-primary" id="btn-next-level">Next Round</button>
+          <button type="button" class="btn btn-secondary" id="btn-complete-replay">Replay Round</button>
+          <button type="button" class="btn btn-secondary" id="btn-complete-levels">Round Select</button>
+          <button type="button" class="btn btn-secondary" id="btn-complete-menu">Main Menu</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Campaign Victory Screen (after Round 10) -->
+    <section id="menu-victory" class="overlay-screen hidden">
+      <div class="foundry-panel menu-card victory-panel">
+        <div class="panel-rivets"><span></span><span></span><span></span><span></span></div>
+        <div class="title-crest">
+          <div class="crest-ring"></div>
+          <div class="crest-core"></div>
+        </div>
+        <p class="eyebrow victory-eyebrow">10 / 10 ROUNDS MASTERED</p>
+        <h2 class="panel-heading">THE CRUCIBLE CORE STABILIZED</h2>
+        <p class="game-subtitle" id="victory-message">
+          Every gyroscope across all ten foundry halls sings in perfect balance. You are Master of the Crucible!
+        </p>
+        <div class="stats-grid" id="victory-stats"></div>
+        <div class="menu-actions">
+          <button type="button" class="btn btn-primary" id="btn-victory-levels">Replay Any Round</button>
+          <button type="button" class="btn btn-secondary" id="btn-victory-replay">Replay Round 10</button>
+          <button type="button" class="btn btn-secondary" id="btn-victory-menu">Main Menu</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Game Over Screen -->
+    <section id="menu-gameover" class="overlay-screen hidden">
+      <div class="foundry-panel menu-card danger-panel">
+        <div class="panel-rivets"><span></span><span></span><span></span><span></span></div>
+        <p class="eyebrow danger-text">INTEGRITY DEPLETED</p>
+        <h2 class="panel-heading">CONSUMED BY THE CRUCIBLE</h2>
+        <p class="game-subtitle">
+          The smelting hall overwhelmed your heat shields. Re-enter the hall and steady the gyroscopes.
+        </p>
+        <div class="menu-actions">
+          <button type="button" class="btn btn-primary" id="btn-gameover-restart">Restart Hall</button>
+          <button type="button" class="btn btn-secondary" id="btn-gameover-levels">Hall Select</button>
+          <button type="button" class="btn btn-secondary" id="btn-gameover-menu">Main Menu</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
