@@ -316,6 +316,34 @@ export class Game {
     }
     for (const crust of this.level.coolingCrusts) {
       crust.update(dt);
+      for (const seg of crust.segments) {
+        if (seg.state === 'warning' && Math.random() < dt * 4.5) {
+          this.particles.spawn({
+            x: seg.x + Math.random() * seg.width,
+            y: crust.y - 4,
+            vx: (Math.random() - 0.5) * 18,
+            vy: -28 - Math.random() * 24,
+            size: 3.5,
+            endSize: 8,
+            life: 0.45,
+            gravity: -10,
+            color: 'rgba(220, 195, 165, 0.35)',
+          });
+        } else if (seg.state === 'active' && Math.random() < dt * 6) {
+          this.particles.spawn({
+            x: seg.x + Math.random() * seg.width,
+            y: seg.y + 2,
+            vx: (Math.random() - 0.5) * 32,
+            vy: -45 - Math.random() * 40,
+            size: 2.2,
+            endSize: 0.4,
+            life: 0.4,
+            gravity: 120,
+            color: '#ff9d2e',
+            glow: true,
+          });
+        }
+      }
     }
     for (const haz of this.level.movingHazards) {
       haz.update(dt);
