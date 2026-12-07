@@ -288,7 +288,12 @@ export class Game {
     }
 
     // Update gyroscopes & synced platforms
+    const harmonicLocked =
+      this.level.gyroscopes.length >= 2 &&
+      this.level.gyroscopes.every((g) => g.stability >= 80);
+
     for (const gyro of this.level.gyroscopes) {
+      gyro.harmonicBoost = harmonicLocked;
       gyro.update(dt);
     }
 
@@ -613,6 +618,9 @@ export class Game {
       lives: this.lives,
       maxLives: this.maxLives,
       stability: displayStability,
+      harmonicLocked:
+        this.level.gyroscopes.length >= 2 &&
+        this.level.gyroscopes.every((g) => g.stability >= 80),
       activationCount: this.activationCount,
       hasConveyors: this.level.conveyors.length > 0,
       conveyorSummary,

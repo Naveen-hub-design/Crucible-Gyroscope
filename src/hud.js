@@ -94,7 +94,7 @@ export class HudController {
     // Stability meter
     const pct = Math.round(state.stability);
     if (this.els.stabilityText) {
-      this.els.stabilityText.textContent = `${pct}%`;
+      this.els.stabilityText.textContent = state.harmonicLocked ? `${pct}% · HARMONIC` : `${pct}%`;
     }
     if (this.els.stabilityFill) {
       this.els.stabilityFill.style.width = `${pct}%`;
