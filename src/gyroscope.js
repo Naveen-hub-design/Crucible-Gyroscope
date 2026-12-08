@@ -62,7 +62,7 @@ export class Gyroscope {
     this.pulseTimer = 0.85;
     this.precessionAngle *= 0.25;
     this.precessionVelocity *= 0.2;
-    this.spinVelocity += this.rotationDirection * 1.6;
+    this.spinVelocity = this.rotationDirection * Math.max(2.1, Math.abs(this.spinVelocity) + 0.7);
     this.active = true;
     return true;
   }

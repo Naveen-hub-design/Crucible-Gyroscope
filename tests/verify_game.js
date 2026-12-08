@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 
 import { Game } from '../src/game.js';
 import { InputHandler } from '../src/input.js';
-import { SaveStorage } from '../src/storage.js';
+import { SaveStorage, computeStarRating } from '../src/storage.js';
 import { CoolingCrust, SlagSplash } from '../src/hazards.js';
 import { createLevel, LEVEL_METADATA, TOTAL_ROUNDS } from '../src/levels.js';
 
@@ -520,4 +520,31 @@ test('Full 10-round campaign automated playthrough & victory progression', () =>
   const reloaded = new SaveStorage(mem);
   assert.equal(reloaded.getCompletedCount(), 10);
   assert.equal(reloaded.getTotalCampaignStats().completedCount, 10);
+});
+
+test('Gyroscope inertia, multi-gyro harmonic lock bonus, and tilting landing dip impulse', () => {
+  const storage = new SaveStorage(createMemoryStorage());
+  const input = new InputHandler(null);
+  const game = new Game({ storage, input });
+  game.startLevel(2);
+
+  const g1 = game.level.gyroscopes[0];
+  const g2 = game.level.gyroscopes[1];
+  const tiltPlat = game.level.platforms.find((p) => p.id === 'p2-tilt-1');
+
+  // Verify spinVelocity increases upon activation and harmonic lock engages when all >= 80
+  const spinBefore = Math.abs(g1.spinVelocity);
+  game.activateGyroscope(g1, { force: true });
+  assert.ok(Math.abs(g1.spinVelocity) > spinBefore, 'Activation should boost spin velocity');
+  assert.equal(game.getHudSnapshot().harmonicLocked, false, 'Only 1 of 2 gyros stabilized');
+
+  game.activateGyroscope(g2, { force: true });
+  game.update(1 / 60);
+  assert.equal(game.getHudSnapshot().harmonicLocked, true, 'All gyros >= 80 engages harmonic lock');
+  assert.equal(g1.harmonicBoost, true);
+  assert.equal(g2.harmonicBoost, true);
+
+  // Verify landing dip impulse on off-center bridge landing
+  tiltPlat.applyLandingImpulse(tiltPlat.x + tiltPlat.width - 10, 500);
+  assert.ok(tiltPlat.landingDip > 0, 'Right-side landing should create positive dip impulse');
 });
