@@ -388,6 +388,11 @@ function createRound4() {
       { id: 'cp-4a', x: 1215, y: 460 },
       { id: 'cp-4b', x: 1875, y: 450 },
     ],
+    props: [
+      { kind: 'sign', x: 145, y: 520, label: '3RD SPIN FLIPS' },
+      { kind: 'gauge', x: 1295, y: 460 },
+      { kind: 'beacon', x: 2450, y: 425 },
+    ],
     exitGate: { x: 3260, y: 323, width: 64, height: 92 },
     tutorials: [
       { id: 't4-rev', minX: 0, maxX: 620, text: 'Reversal Foundry: Every 3rd gyroscope activation reverses adjacent conveyors!' },
@@ -458,6 +463,11 @@ function createRound5() {
       { id: 'cp-5a', x: 995, y: 465 },
       { id: 'cp-5b', x: 1925, y: 430 },
     ],
+    props: [
+      { kind: 'vent', x: 140, y: 520 },
+      { kind: 'vent', x: 1315, y: 465 },
+      { kind: 'gauge', x: 2225, y: 430 },
+    ],
     exitGate: { x: 2875, y: 328, width: 64, height: 92 },
     tutorials: [
       { id: 't5-crust', minX: 0, maxX: 900, text: 'The Cooling Trap: Slag crusts erupt sequentially—reposition onto clear or dark cooled plates!' },
@@ -526,6 +536,11 @@ function createRound6() {
     checkpoints: [
       { id: 'cp-6a', x: 895, y: 465 },
       { id: 'cp-6b', x: 1985, y: 440 },
+    ],
+    props: [
+      { kind: 'beacon', x: 145, y: 520 },
+      { kind: 'beacon', x: 975, y: 465 },
+      { kind: 'gauge', x: 2045, y: 440 },
     ],
     exitGate: { x: 2875, y: 323, width: 64, height: 92 },
     tutorials: [
