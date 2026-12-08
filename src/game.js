@@ -844,6 +844,13 @@ export class Game {
         if (this.isInView(cp.x - 30, 60)) this._renderCheckpoint(ctx, cp);
       }
 
+      // Collectible Forge Relics
+      for (const relic of this.level.relics || []) {
+        if (!relic.collected && this.isInView(relic.x - 24, 48)) {
+          this._renderRelic(ctx, relic);
+        }
+      }
+
       // Exit Gate
       if (this.isInView(this.level.exitGate.x, this.level.exitGate.width)) {
         this._renderExitGate(ctx, this.level.exitGate);
@@ -1098,6 +1105,34 @@ export class Game {
       ctx.textBaseline = 'middle';
       ctx.fillText(label, x, y - 43);
     }
+    ctx.restore();
+  }
+
+  _renderRelic(ctx, relic) {
+    ctx.save();
+    const bob = Math.sin(this.globalTime * 4 + relic.x * 0.03) * 5;
+    const cx = relic.x;
+    const cy = relic.y + bob;
+
+    ctx.shadowBlur = 14;
+    ctx.shadowColor = '#ffd98e';
+    ctx.fillStyle = '#ffaa2b';
+    ctx.strokeStyle = '#fff3cc';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - 12);
+    ctx.lineTo(cx + 9, cy);
+    ctx.lineTo(cx, cy + 12);
+    ctx.lineTo(cx - 9, cy);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#fff9df';
+    ctx.beginPath();
+    ctx.arc(cx, cy, 3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
     ctx.restore();
   }
 

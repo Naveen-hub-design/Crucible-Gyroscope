@@ -143,6 +143,7 @@ function buildLevel(config) {
     movingHazards: (config.movingHazards || []).map((mh) => new MovingHazard(mh)),
     slagSplashes: (config.slagSplashes || []).map((sp) => new SlagSplash(sp)),
     checkpoints: (config.checkpoints || []).map((cp) => ({ ...cp, activated: false })),
+    relics: (config.relics || []).map((r) => ({ ...r, collected: false })),
     props: config.props || [],
     exitGate: config.exitGate,
     tutorials: config.tutorials || [],
@@ -188,6 +189,11 @@ function createRound1() {
       { kind: 'vent', x: 260, y: 540 },
       { kind: 'gauge', x: 1035, y: 455 },
       { kind: 'vent', x: 2055, y: 450 },
+    ],
+    relics: [
+      { id: 'r1-1', x: 485, y: 430 },
+      { id: 'r1-2', x: 1595, y: 360 },
+      { id: 'r1-3', x: 2060, y: 390 },
     ],
     exitGate: { x: 2130, y: 358, width: 64, height: 92 },
     tutorials: [
@@ -247,6 +253,11 @@ function createRound2() {
       { kind: 'gauge', x: 155, y: 520 },
       { kind: 'sign', x: 975, y: 465, label: 'RING OF BALANCE' },
       { kind: 'vent', x: 2430, y: 445 },
+    ],
+    relics: [
+      { id: 'r2-1', x: 695, y: 405 },
+      { id: 'r2-2', x: 1525, y: 355 },
+      { id: 'r2-3', x: 2220, y: 375 },
     ],
     exitGate: { x: 2510, y: 353, width: 64, height: 92 },
     tutorials: [
@@ -311,6 +322,11 @@ function createRound3() {
       { kind: 'beacon', x: 135, y: 520 },
       { kind: 'gauge', x: 1300, y: 440 },
       { kind: 'vent', x: 1435, y: 440 },
+    ],
+    relics: [
+      { id: 'r3-1', x: 725, y: 375 },
+      { id: 'r3-2', x: 1650, y: 340 },
+      { id: 'r3-3', x: 2440, y: 365 },
     ],
     exitGate: { x: 2680, y: 338, width: 64, height: 92 },
     tutorials: [
@@ -393,6 +409,11 @@ function createRound4() {
       { kind: 'gauge', x: 1295, y: 460 },
       { kind: 'beacon', x: 2450, y: 425 },
     ],
+    relics: [
+      { id: 'r4-1', x: 500, y: 430 },
+      { id: 'r4-2', x: 1645, y: 385 },
+      { id: 'r4-3', x: 3010, y: 350 },
+    ],
     exitGate: { x: 3260, y: 323, width: 64, height: 92 },
     tutorials: [
       { id: 't4-rev', minX: 0, maxX: 620, text: 'Reversal Foundry: Every 3rd gyroscope activation reverses adjacent conveyors!' },
@@ -468,6 +489,11 @@ function createRound5() {
       { kind: 'vent', x: 1315, y: 465 },
       { kind: 'gauge', x: 2225, y: 430 },
     ],
+    relics: [
+      { id: 'r5-1', x: 490, y: 425 },
+      { id: 'r5-2', x: 1730, y: 355 },
+      { id: 'r5-3', x: 2410, y: 350 },
+    ],
     exitGate: { x: 2875, y: 328, width: 64, height: 92 },
     tutorials: [
       { id: 't5-crust', minX: 0, maxX: 900, text: 'The Cooling Trap: Slag crusts erupt sequentially—reposition onto clear or dark cooled plates!' },
@@ -541,6 +567,11 @@ function createRound6() {
       { kind: 'beacon', x: 145, y: 520 },
       { kind: 'beacon', x: 975, y: 465 },
       { kind: 'gauge', x: 2045, y: 440 },
+    ],
+    relics: [
+      { id: 'r6-1', x: 680, y: 405 },
+      { id: 'r6-2', x: 1535, y: 355 },
+      { id: 'r6-3', x: 2605, y: 345 },
     ],
     exitGate: { x: 2875, y: 323, width: 64, height: 92 },
     tutorials: [
@@ -636,6 +667,11 @@ function createRound7() {
       { kind: 'pylon', x: 1075, y: 460 },
       { kind: 'pylon', x: 2455, y: 435 },
     ],
+    relics: [
+      { id: 'r7-1', x: 640, y: 400 },
+      { id: 'r7-2', x: 1640, y: 355 },
+      { id: 'r7-3', x: 2995, y: 340 },
+    ],
     exitGate: { x: 3240, y: 318, width: 64, height: 92 },
     tutorials: [
       { id: 't7-twin', minX: 780, maxX: 1260, text: 'Twin Gyroscopes: Activate BOTH Alpha and Beta to stabilize the alternating spans ahead!' },
@@ -709,6 +745,11 @@ function createRound8() {
       { kind: 'gauge', x: 140, y: 520 },
       { kind: 'sign', x: 2410, y: 400, label: 'SHIFTING RAILS' },
       { kind: 'vent', x: 3260, y: 410 },
+    ],
+    relics: [
+      { id: 'r8-1', x: 500, y: 420 },
+      { id: 'r8-2', x: 1460, y: 390 },
+      { id: 'r8-3', x: 3080, y: 345 },
     ],
     exitGate: { x: 3320, y: 318, width: 64, height: 92 },
     tutorials: [
@@ -801,6 +842,11 @@ function createRound9() {
       { kind: 'beacon', x: 135, y: 520 },
       { kind: 'beacon', x: 1610, y: 445 },
       { kind: 'vent', x: 2625, y: 415 },
+    ],
+    relics: [
+      { id: 'r9-1', x: 675, y: 400 },
+      { id: 'r9-2', x: 1920, y: 360 },
+      { id: 'r9-3', x: 3290, y: 345 },
     ],
     exitGate: { x: 3565, y: 318, width: 64, height: 92 },
     tutorials: [
@@ -907,6 +953,11 @@ function createRound10() {
       { kind: 'pylon', x: 1265, y: 460 },
       { kind: 'beacon', x: 3220, y: 400 },
       { kind: 'pylon', x: 3865, y: 405 },
+    ],
+    relics: [
+      { id: 'r10-1', x: 750, y: 405 },
+      { id: 'r10-2', x: 1810, y: 355 },
+      { id: 'r10-3', x: 3655, y: 335 },
     ],
     exitGate: { x: 3945, y: 313, width: 64, height: 92 },
     tutorials: [
