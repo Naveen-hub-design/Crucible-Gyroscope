@@ -23,6 +23,7 @@ export class Game {
     this.maxLives = 5;
     this.lives = this.maxLives;
     this.deaths = 0;
+    this.lastDeathReason = null;
     this.levelTime = 0;
     this.activationCount = 0;
     this.lastConveyorReversalAt = -1;
@@ -66,6 +67,7 @@ export class Game {
 
     this.lives = this.maxLives;
     this.deaths = 0;
+    this.lastDeathReason = null;
     this.levelTime = 0;
     this.activationCount = 0;
     this.lastConveyorReversalAt = -1;
@@ -195,6 +197,17 @@ export class Game {
 
     this.deaths += 1;
     this.lives = Math.max(0, this.lives - 1);
+    this.lastDeathReason = reason;
+
+    const deathMessages = {
+      molten: 'CONSUMED BY MOLTEN SLAG!',
+      crust: 'SCORCHED BY COOLING CRUST!',
+      hazard: 'STRUCK BY FOUNDRY CRUCIBLE!',
+      fall: 'FELL INTO THE SMELTING ABYSS!',
+    };
+    if (this.hud && this.lives > 0) {
+      this.hud.showToast(deathMessages[reason] || 'SHIELD BREACHED · RESPAWNING', 1.6);
+    }
 
     const c = this.player.getCenter();
     this.particles.spawnBurst(c.x, c.y, 24, {
