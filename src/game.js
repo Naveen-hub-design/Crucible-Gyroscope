@@ -162,6 +162,11 @@ export class Game {
     return { activated: true, reversedConveyors };
   }
 
+  _canShake() {
+    const s = this.storage?.data?.settings;
+    return s?.screenShake !== false && !s?.reducedMotion;
+  }
+
   triggerExternalJolt() {
     if (!this.level) return;
     const strength = this.level.joltStrength ?? 18;
@@ -174,7 +179,7 @@ export class Game {
       }
     }
 
-    if (this.storage?.data?.settings?.screenShake !== false) {
+    if (this._canShake()) {
       this.camera.shake = Math.max(this.camera.shake, 9);
     }
     if (this.audio) {
@@ -200,7 +205,7 @@ export class Game {
     });
     this.particles.spawnSmoke(c.x, c.y, 8);
 
-    if (this.storage?.data?.settings?.screenShake !== false) {
+    if (this._canShake()) {
       this.camera.shake = Math.max(this.camera.shake, 11);
     }
     if (this.audio) {
@@ -435,7 +440,7 @@ export class Game {
         if (player.groundPlatform?.tilting) {
           player.groundPlatform.applyLandingImpulse(player.x + player.width * 0.5, impactVy);
         }
-        if (impactVy > 460 && this.storage?.data?.settings?.screenShake !== false) {
+        if (impactVy > 460 && this._canShake()) {
           this.camera.shake = Math.max(this.camera.shake, 3.2);
         }
         if (this.audio) this.audio.playLand(impactVy);
@@ -813,9 +818,10 @@ export class Game {
 
       ctx.restore();
 
+      const reducedMotion = Boolean(this.storage?.data?.settings?.reducedMotion);
       // Low-integrity molten danger vignette
       if (this.lives > 0 && this.lives <= 2) {
-        const pulse = 0.14 + 0.08 * Math.sin(this.globalTime * 6);
+        const pulse = reducedMotion ? 0.16 : 0.14 + 0.08 * Math.sin(this.globalTime * 6);
         const vig = ctx.createRadialGradient(
           VIRTUAL_WIDTH * 0.5,
           VIRTUAL_HEIGHT * 0.5,
@@ -831,7 +837,7 @@ export class Game {
       }
 
       // Subtle jolt telegraph border pulse
-      if (this.joltWarningTimer > 0) {
+      if (this.joltWarningTimer > 0 && !reducedMotion) {
         const alpha = 0.14 + 0.14 * Math.sin(this.globalTime * 18);
         ctx.strokeStyle = `rgba(255, 106, 0, ${alpha})`;
         ctx.lineWidth = 10;

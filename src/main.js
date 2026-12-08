@@ -174,6 +174,7 @@ function syncSettingsControls() {
   const settingVol = document.getElementById('setting-volume');
   const settingMute = document.getElementById('setting-mute');
   const settingShake = document.getElementById('setting-shake');
+  const settingReduced = document.getElementById('setting-reduced-motion');
   const pauseVol = document.getElementById('pause-volume');
   const pauseMute = document.getElementById('pause-mute');
 
@@ -182,6 +183,7 @@ function syncSettingsControls() {
   if (settingMute) settingMute.checked = s.muted;
   if (pauseMute) pauseMute.checked = s.muted;
   if (settingShake) settingShake.checked = s.screenShake;
+  if (settingReduced) settingReduced.checked = Boolean(s.reducedMotion);
 }
 
 // Responsive High-DPI Canvas Sizing
@@ -375,6 +377,9 @@ document.getElementById('setting-mute')?.addEventListener('change', (e) => handl
 document.getElementById('pause-mute')?.addEventListener('change', (e) => handleMuteChange(e.target.checked));
 document.getElementById('setting-shake')?.addEventListener('change', (e) => {
   storage.updateSettings({ screenShake: e.target.checked });
+});
+document.getElementById('setting-reduced-motion')?.addEventListener('change', (e) => {
+  storage.updateSettings({ reducedMotion: e.target.checked });
 });
 
 // Initialize menu state & start animation loop

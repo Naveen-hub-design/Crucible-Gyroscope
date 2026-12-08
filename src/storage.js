@@ -9,6 +9,7 @@ export function createDefaultState() {
       volume: 0.7,
       muted: false,
       screenShake: true,
+      reducedMotion: false,
     },
   };
 }
@@ -55,6 +56,7 @@ export class SaveStorage {
           screenShake: parsed.settings?.screenShake !== undefined
             ? Boolean(parsed.settings.screenShake)
             : fallback.settings.screenShake,
+          reducedMotion: Boolean(parsed.settings?.reducedMotion),
         },
       };
     } catch {
