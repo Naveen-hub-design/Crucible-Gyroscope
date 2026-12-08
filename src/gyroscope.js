@@ -347,21 +347,24 @@ export class Gyroscope {
     ctx.stroke();
 
     if (playerNearby || hovered) {
-      const label = '[E] or Click: Stabilize';
+      const pct = Math.round(this.stability);
+      const hint = playerNearby
+        ? `${this.label} (${pct}%) · [E] or Click: Stabilize`
+        : `${this.label} (${pct}%) · Move closer`;
       ctx.font = 'bold 12px "Segoe UI", sans-serif';
-      const w = ctx.measureText(label).width + 18;
-      ctx.fillStyle = 'rgba(16, 13, 18, 0.92)';
-      ctx.strokeStyle = '#ffaa2b';
+      const w = ctx.measureText(hint).width + 18;
+      ctx.fillStyle = 'rgba(16, 13, 18, 0.94)';
+      ctx.strokeStyle = playerNearby ? '#ffaa2b' : 'rgba(205, 127, 50, 0.55)';
       ctx.lineWidth = 1.2;
       ctx.beginPath();
       ctx.roundRect(this.x - w / 2, this.y - this.radius - 38, w, 22, 6);
       ctx.fill();
       ctx.stroke();
 
-      ctx.fillStyle = '#ffd98e';
+      ctx.fillStyle = playerNearby ? '#ffd98e' : '#cbbca9';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(label, this.x, this.y - this.radius - 27);
+      ctx.fillText(hint, this.x, this.y - this.radius - 27);
     }
     ctx.restore();
   }
