@@ -608,3 +608,25 @@ test('Forge Relic collection, checkpoint stability recovery, and HUD snapshot fi
   assert.equal(game.player.alive, true);
   assert.ok(gyro.stability >= 65, 'Nearby gyro boosted to safe stability on checkpoint respawn');
 });
+
+test('Viewport culling bounds and automatic input clear on pause/state change', () => {
+  const storage = new SaveStorage(createMemoryStorage());
+  const input = new InputHandler(null);
+  const game = new Game({ storage, input });
+  game.startLevel(10);
+
+  game.camera.x = 500;
+  assert.equal(game.isInView(700, 150), true, 'Mid-screen platform is visible');
+  assert.equal(game.isInView(3600, 200), false, 'Far-right platform is culled outside view');
+  assert.equal(game.isInView(0, 100), false, 'Far-left platform is culled outside view');
+
+  // Hold movement key, then pause -> held inputs must clear so player does not stick
+  input.setKeyState('KeyD', true);
+  assert.equal(input.isMovingRight(), true);
+  game.togglePause();
+  assert.equal(game.state, 'paused');
+  assert.equal(input.isMovingRight(), false, 'Held keys cleared on pause');
+
+  game.togglePause();
+  assert.equal(game.state, 'playing');
+});
