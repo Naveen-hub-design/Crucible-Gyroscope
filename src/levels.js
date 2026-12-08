@@ -143,6 +143,7 @@ function buildLevel(config) {
     movingHazards: (config.movingHazards || []).map((mh) => new MovingHazard(mh)),
     slagSplashes: (config.slagSplashes || []).map((sp) => new SlagSplash(sp)),
     checkpoints: (config.checkpoints || []).map((cp) => ({ ...cp, activated: false })),
+    props: config.props || [],
     exitGate: config.exitGate,
     tutorials: config.tutorials || [],
   };

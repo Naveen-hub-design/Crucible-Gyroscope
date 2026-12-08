@@ -782,7 +782,10 @@ export class Game {
       ctx.save();
       ctx.translate(-this.camera.x + shakeX, -this.camera.y + shakeY);
 
-      // Conduits behind platforms
+      // Conduits & environmental foundry props behind platforms
+      for (const prop of this.level.props || []) {
+        this._renderProp(ctx, prop);
+      }
       for (const gyro of this.level.gyroscopes) {
         gyro.renderConduits(ctx, this.level.platforms, this.level.conveyors, this.globalTime);
       }
@@ -990,6 +993,83 @@ export class Game {
     ctx.beginPath();
     ctx.arc(0, 0, radius * 0.28, 0, Math.PI * 2);
     ctx.stroke();
+    ctx.restore();
+  }
+
+  _renderProp(ctx, prop) {
+    ctx.save();
+    const { kind, x, y, label } = prop;
+    if (kind === 'gauge') {
+      // Brass pressure pipe & oscillating dial gauge
+      ctx.strokeStyle = '#5c4132';
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x, y - 46);
+      ctx.stroke();
+
+      ctx.fillStyle = '#1f191d';
+      ctx.strokeStyle = '#cd7f32';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(x, y - 56, 13, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      const needle = -0.6 + Math.sin(this.globalTime * 2.5 + x * 0.01) * 0.85;
+      ctx.strokeStyle = '#ff9d2e';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(x, y - 56);
+      ctx.lineTo(x + Math.cos(needle) * 9, y - 56 + Math.sin(needle) * 9);
+      ctx.stroke();
+    } else if (kind === 'vent') {
+      // Steam exhaust chimney with glowing grate
+      ctx.fillStyle = '#251e22';
+      ctx.strokeStyle = '#8c5a2b';
+      ctx.lineWidth = 1.5;
+      ctx.fillRect(x - 12, y - 34, 24, 34);
+      ctx.strokeRect(x - 12, y - 34, 24, 34);
+      ctx.fillStyle = 'rgba(255, 130, 30, 0.45)';
+      ctx.fillRect(x - 8, y - 28, 16, 4);
+      ctx.fillRect(x - 8, y - 20, 16, 4);
+    } else if (kind === 'beacon') {
+      // Tremor / warning signal tower
+      ctx.fillStyle = '#292126';
+      ctx.fillRect(x - 4, y - 62, 8, 62);
+      const blink = 0.4 + 0.6 * Math.abs(Math.sin(this.globalTime * 4 + x * 0.02));
+      ctx.fillStyle = `rgba(255, 90, 30, ${blink})`;
+      ctx.beginPath();
+      ctx.arc(x, y - 66, 7, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (kind === 'pylon') {
+      // Twin-circuit / Core obsidian obelisk with cyan rune core
+      ctx.fillStyle = '#1b1822';
+      ctx.strokeStyle = '#62e6e0';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(x - 10, y);
+      ctx.lineTo(x - 6, y - 72);
+      ctx.lineTo(x, y - 84);
+      ctx.lineTo(x + 6, y - 72);
+      ctx.lineTo(x + 10, y);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    } else if (kind === 'sign' && label) {
+      ctx.fillStyle = 'rgba(20, 16, 20, 0.85)';
+      ctx.strokeStyle = '#9e6530';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(x - 42, y - 54, 84, 22, 4);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#ffd98e';
+      ctx.font = 'bold 10px "Segoe UI", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(label, x, y - 43);
+    }
     ctx.restore();
   }
 
