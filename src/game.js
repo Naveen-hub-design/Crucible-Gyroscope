@@ -53,6 +53,9 @@ export class Game {
 
   setState(nextState) {
     this.state = nextState;
+    if (nextState !== 'playing' && this.input) {
+      this.input.clearAll();
+    }
     if (this.hud) {
       this.hud.setVisible(nextState === 'playing' || nextState === 'paused');
     }
