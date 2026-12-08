@@ -253,6 +253,26 @@ export class Game {
     }
 
     if (this.state !== 'playing' || !this.level || !this.player) {
+      if (this.state === 'menu' || this.state === 'levelSelect' || this.state === 'settings') {
+        this.camera.x = (this.globalTime * 18) % 960;
+        this.ambientTimer += dt;
+        if (this.ambientTimer >= 0.16) {
+          this.ambientTimer = 0;
+          this.particles.spawn({
+            x: Math.random() * VIRTUAL_WIDTH,
+            y: VIRTUAL_HEIGHT - 8,
+            vx: (Math.random() - 0.5) * 24,
+            vy: -40 - Math.random() * 50,
+            size: 2.0 + Math.random() * 2,
+            endSize: 0.2,
+            life: 2.4 + Math.random() * 1.2,
+            gravity: -12,
+            color: Math.random() > 0.3 ? '#ff9d2e' : '#ffd98e',
+            glow: true,
+          });
+        }
+        this.particles.update(dt);
+      }
       if (this.input) this.input.consumeFrameEvents();
       return;
     }
@@ -750,6 +770,10 @@ export class Game {
     ctx.clip();
 
     this._renderBackground(ctx);
+
+    if (!this.level) {
+      this.particles.render(ctx);
+    }
 
     if (this.level) {
       const shakeX = this.camera.shake > 0 ? (Math.random() - 0.5) * this.camera.shake : 0;
