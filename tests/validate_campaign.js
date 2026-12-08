@@ -86,6 +86,29 @@ for (let id = 1; id <= TOTAL_ROUNDS; id++) {
   if (!exitSurf) {
     fail(id, 'Exit gate does not sit cleanly on a platform');
   }
+
+  // Verify spawn and all checkpoints rest on solid, non-tilting, non-moving platforms
+  const solidPlats = lvl.platforms.filter((p) => !p.tilting && !p.moving);
+  const spawnPlat = solidPlats.find(
+    (p) => lvl.spawn.x >= p.x && lvl.spawn.x <= p.x + p.width && Math.abs(lvl.spawn.y - p.y) <= 2
+  );
+  if (!spawnPlat) {
+    fail(id, 'Player spawn does not sit cleanly on a solid start platform');
+  }
+
+  for (const cp of lvl.checkpoints) {
+    const cpPlat = solidPlats.find(
+      (p) => cp.x >= p.x && cp.x <= p.x + p.width && Math.abs(cp.y - p.y) <= 2
+    );
+    if (!cpPlat) {
+      fail(id, `Checkpoint ${cp.id} does not rest on a solid platform`);
+    }
+  }
+
+  // Verify molten pools exist in every round
+  if (lvl.moltenPools.length === 0) {
+    fail(id, 'Round has no molten slag pools');
+  }
 }
 
 console.log(
