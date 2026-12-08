@@ -572,3 +572,39 @@ test('Star ratings, reduced-motion setting, and death-cause feedback tracking', 
   game.update(1 / 60);
   assert.equal(game.lastDeathReason, 'molten');
 });
+
+test('Forge Relic collection, checkpoint stability recovery, and HUD snapshot fields', () => {
+  const storage = new SaveStorage(createMemoryStorage());
+  const input = new InputHandler(null);
+  const game = new Game({ storage, input });
+  game.startLevel(1);
+
+  assert.equal(game.level.relics.length, 3);
+  const firstRelic = game.level.relics[0];
+  game.player.x = firstRelic.x - game.player.width * 0.5;
+  game.player.y = firstRelic.y - game.player.height * 0.5;
+  game.update(1 / 60);
+  assert.equal(firstRelic.collected, true, 'Player overlap collects Forge Relic');
+
+  const hud = game.getHudSnapshot();
+  assert.equal(hud.relicsCollected, 1);
+  assert.equal(hud.relicsTotal, 3);
+  assert.equal(hud.totalGyros, 1);
+  assert.ok(hud.showIntro, 'Intro banner active at round start');
+
+  // Activate checkpoint, lower nearby gyro stability, die, and verify respawn recovery boost
+  const cp = game.level.checkpoints[0];
+  const gyro = game.level.gyroscopes[0];
+  game.player.x = cp.x - game.player.width * 0.5;
+  game.player.y = cp.y - game.player.height;
+  game.update(1 / 60);
+  assert.equal(cp.activated, true);
+
+  gyro.stability = 25;
+  game.player.invulnTimer = 0;
+  game.player.y = 780;
+  game.update(1 / 60);
+  stepGame(game, 0.8);
+  assert.equal(game.player.alive, true);
+  assert.ok(gyro.stability >= 65, 'Nearby gyro boosted to safe stability on checkpoint respawn');
+});
