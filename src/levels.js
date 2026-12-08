@@ -183,6 +183,12 @@ function createRound1() {
       { id: 'm1-b', x: 1200, y: 655, width: 790, height: 65, phase: 1.4 },
     ],
     checkpoints: [{ id: 'cp-1', x: 975, y: 455 }],
+    props: [
+      { kind: 'sign', x: 185, y: 540, label: 'SPARK HALL' },
+      { kind: 'vent', x: 260, y: 540 },
+      { kind: 'gauge', x: 1035, y: 455 },
+      { kind: 'vent', x: 2055, y: 450 },
+    ],
     exitGate: { x: 2130, y: 358, width: 64, height: 92 },
     tutorials: [
       { id: 't1-move', minX: 0, maxX: 560, text: 'Move with A / D (or Arrows) and Jump with Space, W, or Up.' },
@@ -237,6 +243,11 @@ function createRound2() {
       { id: 'm2-b', x: 1140, y: 655, width: 1235, height: 65, phase: 1.6 },
     ],
     checkpoints: [{ id: 'cp-2', x: 910, y: 465 }],
+    props: [
+      { kind: 'gauge', x: 155, y: 520 },
+      { kind: 'sign', x: 975, y: 465, label: 'RING OF BALANCE' },
+      { kind: 'vent', x: 2430, y: 445 },
+    ],
     exitGate: { x: 2510, y: 353, width: 64, height: 92 },
     tutorials: [
       { id: 't2-ring', minX: 0, maxX: 820, text: 'Stabilize West Ring before crossing the dual tilting spans.' },
@@ -296,6 +307,11 @@ function createRound3() {
       { id: 'sp3-4', x: 2322, baseY: 650, peakHeight: 265, idleDuration: 1.9, warningDuration: 1.0, eruptDuration: 1.3, initialOffset: 2.4 },
     ],
     checkpoints: [{ id: 'cp-3', x: 1230, y: 440 }],
+    props: [
+      { kind: 'beacon', x: 135, y: 520 },
+      { kind: 'gauge', x: 1300, y: 440 },
+      { kind: 'vent', x: 1435, y: 440 },
+    ],
     exitGate: { x: 2680, y: 338, width: 64, height: 92 },
     tutorials: [
       { id: 't3-splash', minX: 0, maxX: 900, text: 'Molten Crossing: Watch for bubbling amber hotspots—leap over gaps between slag splashes!' },
