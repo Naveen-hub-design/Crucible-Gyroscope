@@ -764,6 +764,12 @@ export class Game {
     this.hud.update(dt, this.getHudSnapshot());
   }
 
+  isInView(x, width = 0, margin = 160) {
+    const viewLeft = this.camera.x - margin;
+    const viewRight = this.camera.x + VIRTUAL_WIDTH + margin;
+    return x + width >= viewLeft && x <= viewRight;
+  }
+
   render(ctx, canvasWidth, canvasHeight) {
     if (!ctx) return;
 
@@ -798,9 +804,11 @@ export class Game {
       ctx.save();
       ctx.translate(-this.camera.x + shakeX, -this.camera.y + shakeY);
 
-      // Conduits & environmental foundry props behind platforms
+      // Conduits & environmental foundry props behind platforms (culled to camera view)
       for (const prop of this.level.props || []) {
-        this._renderProp(ctx, prop);
+        if (this.isInView(prop.x - 60, 120)) {
+          this._renderProp(ctx, prop);
+        }
       }
       for (const gyro of this.level.gyroscopes) {
         gyro.renderConduits(ctx, this.level.platforms, this.level.conveyors, this.globalTime);
@@ -808,34 +816,38 @@ export class Game {
 
       // Molten pools & slag splashes
       for (const pool of this.level.moltenPools) {
-        pool.render(ctx, this.globalTime);
+        if (this.isInView(pool.x, pool.width)) pool.render(ctx, this.globalTime);
       }
       for (const sp of this.level.slagSplashes) {
-        sp.render(ctx, this.globalTime);
+        if (this.isInView(sp.x - 40, 80)) sp.render(ctx, this.globalTime);
       }
 
       // Platforms
       for (const plat of this.level.platforms) {
-        plat.render(ctx);
+        const minX = plat.moving ? Math.min(plat.startX, plat.endX) : plat.x;
+        const maxSpan = plat.moving ? Math.abs(plat.endX - plat.startX) + plat.width : plat.width;
+        if (this.isInView(minX, maxSpan)) plat.render(ctx);
       }
 
       // Conveyors
       for (const conv of this.level.conveyors) {
-        conv.render(ctx);
+        if (this.isInView(conv.x, conv.width)) conv.render(ctx);
       }
 
       // Cooling slag crusts
       for (const crust of this.level.coolingCrusts) {
-        crust.render(ctx, this.globalTime);
+        if (this.isInView(crust.x, crust.width)) crust.render(ctx, this.globalTime);
       }
 
       // Checkpoints
       for (const cp of this.level.checkpoints) {
-        this._renderCheckpoint(ctx, cp);
+        if (this.isInView(cp.x - 30, 60)) this._renderCheckpoint(ctx, cp);
       }
 
       // Exit Gate
-      this._renderExitGate(ctx, this.level.exitGate);
+      if (this.isInView(this.level.exitGate.x, this.level.exitGate.width)) {
+        this._renderExitGate(ctx, this.level.exitGate);
+      }
 
       // Gyroscopes
       const wx = this.input ? this.input.mouse.worldX : -9999;
