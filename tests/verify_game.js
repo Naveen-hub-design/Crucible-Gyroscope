@@ -548,3 +548,27 @@ test('Gyroscope inertia, multi-gyro harmonic lock bonus, and tilting landing dip
   tiltPlat.applyLandingImpulse(tiltPlat.x + tiltPlat.width - 10, 500);
   assert.ok(tiltPlat.landingDip > 0, 'Right-side landing should create positive dip impulse');
 });
+
+test('Star ratings, reduced-motion setting, and death-cause feedback tracking', () => {
+  assert.equal(computeStarRating(0, 30), 3);
+  assert.equal(computeStarRating(2, 60), 2);
+  assert.equal(computeStarRating(4, 120), 1);
+
+  const mem = createMemoryStorage();
+  const storage = new SaveStorage(mem);
+  storage.updateSettings({ reducedMotion: true, screenShake: true });
+  const input = new InputHandler(null);
+  const game = new Game({ storage, input });
+  game.startLevel(3);
+
+  // Reduced motion disables camera shake on jolts
+  game.triggerExternalJolt();
+  assert.equal(game.camera.shake, 0, 'Reduced motion must suppress jolt camera shake');
+
+  // Molten pool death sets exact lastDeathReason
+  game.player.invulnTimer = 0;
+  game.player.x = 350;
+  game.player.y = 665;
+  game.update(1 / 60);
+  assert.equal(game.lastDeathReason, 'molten');
+});
