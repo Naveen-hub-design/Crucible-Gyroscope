@@ -743,3 +743,42 @@ kbd {
   font-size: 1.05rem;
   color: var(--molten-gold);
 }
+
+@media (max-width: 1120px) {
+  #hud-overlay {
+    padding: 8px 10px;
+  }
+
+  .hud-pill,
+  .hud-meter-card {
+    padding: 5px 8px;
+    gap: 6px;
+  }
+
+  .hud-meter-card {
+    min-width: 145px;
+  }
+
+  .hud-label {
+    font-size: 0.62rem;
+  }
+
+  .hud-value {
+    font-size: 0.82rem;
+  }
+}
+
+@media (max-height: 680px) {
+  .foundry-panel {
+    padding: 20px 22px;
+  }
+
+  .round-intro-card {
+    padding: 10px 16px;
+  }
+
+  .tutorial-banner {
+    padding: 7px 14px;
+    font-size: 0.85rem;
+  }
+}
