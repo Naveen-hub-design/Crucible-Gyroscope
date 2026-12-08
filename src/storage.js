@@ -79,6 +79,7 @@ export class SaveStorage {
     const time = Math.round((Number(stats.time) || 0) * 100) / 100;
     const deaths = Number(stats.deaths) || 0;
     const activations = Number(stats.activations) || 0;
+    const relics = Number(stats.relics) || 0;
     const stars = computeStarRating(deaths, time);
 
     if (!prev) {
@@ -87,6 +88,7 @@ export class SaveStorage {
         bestTime: time,
         bestDeaths: deaths,
         bestStars: stars,
+        bestRelics: relics,
         lastActivations: activations,
       };
     } else {
@@ -95,6 +97,7 @@ export class SaveStorage {
         bestTime: prev.bestTime > 0 ? Math.min(prev.bestTime, time) : time,
         bestDeaths: Math.min(prev.bestDeaths, deaths),
         bestStars: Math.max(prev.bestStars || 1, stars),
+        bestRelics: Math.max(prev.bestRelics || 0, relics),
         lastActivations: activations,
       };
     }

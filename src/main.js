@@ -81,7 +81,7 @@ function renderLevelCards() {
     const statusClass = record?.completed ? 'done' : unlocked ? 'open' : 'locked';
     const starsHtml = record?.completed ? formatStarsHtml(record.bestStars || 1) : '';
     const metaInfo = record?.completed
-      ? `${meta.difficulty} · Best: ${record.bestTime.toFixed(1)}s · Deaths: ${record.bestDeaths}`
+      ? `${meta.difficulty} · Best: ${record.bestTime.toFixed(1)}s · Relics: ${record.bestRelics ?? 0}/3`
       : `Difficulty: ${meta.difficulty}`;
 
     card.innerHTML = `
@@ -138,8 +138,10 @@ function renderCompleteScreen() {
   title.textContent = meta.name.toUpperCase();
   msg.textContent = meta.completionMessage;
   const roundStars = computeStarRating(game.deaths, game.levelTime);
+  const relicsFound = (game.level?.relics || []).filter((r) => r.collected).length;
+  const relicsTotal = (game.level?.relics || []).length;
   if (prog) {
-    prog.innerHTML = `${formatStarsHtml(roundStars)} · Campaign: ${storage.getCompletedCount()} / ${TOTAL_ROUNDS} Rounds`;
+    prog.innerHTML = `${formatStarsHtml(roundStars)} · Relics: ${relicsFound}/${relicsTotal} · Campaign: ${storage.getCompletedCount()} / ${TOTAL_ROUNDS}`;
   }
 
   stats.innerHTML = `

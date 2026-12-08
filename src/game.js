@@ -235,10 +235,12 @@ export class Game {
       this.audio.playLevelComplete();
     }
     if (this.storage) {
+      const relics = (this.level?.relics || []).filter((r) => r.collected).length;
       this.storage.recordLevelCompletion(this.currentLevelId, {
         time: this.levelTime,
         deaths: this.deaths,
         activations: this.activationCount,
+        relics,
       });
     }
     this.setState(this.currentLevelId >= TOTAL_ROUNDS ? 'campaignVictory' : 'levelComplete');
@@ -520,6 +522,22 @@ export class Game {
       }
     }
 
+    // Collectible Forge Relics
+    const allRelics = this.level.relics || [];
+    for (const relic of allRelics) {
+      if (!relic.collected) {
+        const relicBox = { x: relic.x - 14, y: relic.y - 14, width: 28, height: 28 };
+        if (rectsOverlap(this.player, relicBox)) {
+          relic.collected = true;
+          const count = allRelics.filter((r) => r.collected).length;
+          this.particles.spawnShockwave(relic.x, relic.y, '#ffd98e', 55);
+          this.particles.spawnBurst(relic.x, relic.y, 12, { color: '#ffd98e', speedMin: 50, speedMax: 150 });
+          if (this.audio) this.audio.playRelicPickup();
+          if (this.hud) this.hud.showToast(`FORGE RELIC FOUND (${count}/${allRelics.length})`, 1.7);
+        }
+      }
+    }
+
     // Hazard checks (skip while invulnerable right after respawn, except out-of-bounds fall)
     const canTakeHazardDamage = this.player.invulnTimer <= 0;
 
@@ -645,6 +663,8 @@ export class Game {
         hazardWarning: '',
         checkpointsActivated: 0,
         checkpointsTotal: 0,
+        relicsCollected: 0,
+        relicsTotal: 0,
         levelTime: 0,
         campaignCompleted,
         totalRounds: TOTAL_ROUNDS,
@@ -728,6 +748,8 @@ export class Game {
 
     const checkpointsActivated = this.level.checkpoints.filter((c) => c.activated).length;
     const checkpointsTotal = this.level.checkpoints.length;
+    const relicsCollected = (this.level.relics || []).filter((r) => r.collected).length;
+    const relicsTotal = (this.level.relics || []).length;
 
     return {
       levelId: this.level.id,
@@ -752,6 +774,8 @@ export class Game {
       hazardWarning,
       checkpointsActivated,
       checkpointsTotal,
+      relicsCollected,
+      relicsTotal,
       levelTime: this.levelTime,
       campaignCompleted,
       totalRounds: TOTAL_ROUNDS,

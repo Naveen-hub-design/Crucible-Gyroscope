@@ -163,6 +163,11 @@ export class SoundEngine {
     this._playTone({ type: 'triangle', freqStart: 659.25, freqEnd: 659.25, duration: 0.24, gain: 0.2, delay: 0.09 });
   }
 
+  playRelicPickup() {
+    this._playTone({ type: 'sine', freqStart: 659.25, freqEnd: 659.25, duration: 0.14, gain: 0.18 });
+    this._playTone({ type: 'sine', freqStart: 987.77, freqEnd: 987.77, duration: 0.22, gain: 0.18, delay: 0.07 });
+  }
+
   playDeath() {
     this._playNoise({ duration: 0.35, filterFreq: 900, filterType: 'bandpass', gain: 0.28 });
     this._playTone({ type: 'sawtooth', freqStart: 220, freqEnd: 58, duration: 0.4, gain: 0.25 });
