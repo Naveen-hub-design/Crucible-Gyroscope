@@ -631,6 +631,11 @@ function createRound7() {
       { id: 'cp-7a', x: 855, y: 460 },
       { id: 'cp-7b', x: 2305, y: 435 },
     ],
+    props: [
+      { kind: 'pylon', x: 920, y: 460 },
+      { kind: 'pylon', x: 1075, y: 460 },
+      { kind: 'pylon', x: 2455, y: 435 },
+    ],
     exitGate: { x: 3240, y: 318, width: 64, height: 92 },
     tutorials: [
       { id: 't7-twin', minX: 780, maxX: 1260, text: 'Twin Gyroscopes: Activate BOTH Alpha and Beta to stabilize the alternating spans ahead!' },
@@ -699,6 +704,11 @@ function createRound8() {
     checkpoints: [
       { id: 'cp-8a', x: 1645, y: 450 },
       { id: 'cp-8b', x: 2345, y: 400 },
+    ],
+    props: [
+      { kind: 'gauge', x: 140, y: 520 },
+      { kind: 'sign', x: 2410, y: 400, label: 'SHIFTING RAILS' },
+      { kind: 'vent', x: 3260, y: 410 },
     ],
     exitGate: { x: 3320, y: 318, width: 64, height: 92 },
     tutorials: [
@@ -786,6 +796,11 @@ function createRound9() {
       { id: 'cp-9a', x: 865, y: 465 },
       { id: 'cp-9b', x: 1525, y: 445 },
       { id: 'cp-9c', x: 2345, y: 415 },
+    ],
+    props: [
+      { kind: 'beacon', x: 135, y: 520 },
+      { kind: 'beacon', x: 1610, y: 445 },
+      { kind: 'vent', x: 2625, y: 415 },
     ],
     exitGate: { x: 3565, y: 318, width: 64, height: 92 },
     tutorials: [
@@ -886,6 +901,12 @@ function createRound10() {
       { id: 'cp-10a', x: 1055, y: 460 },
       { id: 'cp-10b', x: 2240, y: 440 },
       { id: 'cp-10c', x: 2960, y: 400 },
+    ],
+    props: [
+      { kind: 'pylon', x: 145, y: 520 },
+      { kind: 'pylon', x: 1265, y: 460 },
+      { kind: 'beacon', x: 3220, y: 400 },
+      { kind: 'pylon', x: 3865, y: 405 },
     ],
     exitGate: { x: 3945, y: 313, width: 64, height: 92 },
     tutorials: [
