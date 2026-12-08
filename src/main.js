@@ -248,9 +248,28 @@ document.getElementById('btn-settings-back')?.addEventListener('click', () => {
   game.setState('menu');
 });
 
-document.getElementById('btn-reset-progress')?.addEventListener('click', () => {
+let resetArmed = false;
+let resetArmedTimer = null;
+const resetBtn = document.getElementById('btn-reset-progress');
+resetBtn?.addEventListener('click', () => {
+  if (!resetArmed) {
+    resetArmed = true;
+    resetBtn.textContent = 'Click Again to Confirm Reset';
+    clearTimeout(resetArmedTimer);
+    resetArmedTimer = setTimeout(() => {
+      resetArmed = false;
+      resetBtn.textContent = 'Reset Saved Progress';
+    }, 3500);
+    return;
+  }
+  clearTimeout(resetArmedTimer);
+  resetArmed = false;
+  resetBtn.textContent = 'Progress Reset!';
   storage.resetProgress();
   renderMainProgress();
+  setTimeout(() => {
+    resetBtn.textContent = 'Reset Saved Progress';
+  }, 1500);
 });
 
 document.getElementById('btn-resume')?.addEventListener('click', () => {
